@@ -3,131 +3,179 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>BCLAB — The Business Card OS</title>
+<title>BCLAB v2 — Snapmint Business Cards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 :root {
-  --brand:    #014751;
-  --page:     #F4F4F6;
-  --surface:  #FFFFFF;
-  --s2:       #F8F8FA;
-  --s3:       #F0F0F3;
-  --s4:       #E5E5EA;
-  --border:   rgba(0,0,0,0.07);
-  --border2:  rgba(0,0,0,0.11);
-  --text:     #09090B;
-  --t2:       #3A3A40;
-  --t3:       #6B6B78;
-  --t4:       #ABABBA;
-  --fire:     #FF6B2B;
-  --fire2:    #FF8547;
-  --bar-h:    54px;
-  --r4:8px; --r5:10px; --r6:16px; --pill:999px;
-  --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --sh-sm: 0 1px 3px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);
-  --sh-md: 0 8px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
-  --sh-lg: 0 20px 40px rgba(0,0,0,0.08),0 8px 16px rgba(0,0,0,0.04);
-  --spring: cubic-bezier(0.34,1.56,0.64,1);
+  --brand:#FF6F00; --brand-rgb:255,111,0; --brand-deep:#E06200;
+  --page:#F4F4F6; --surface:#FFFFFF; --s2:#F7F7F9; --s3:#EFEFF3; --s4:#E4E4EA;
+  --border:rgba(0,0,0,0.07); --border2:rgba(0,0,0,0.12);
+  --text:#0B0B0E; --t2:#3A3A40; --t3:#6B6B78; --t4:#A9A9B8;
+  --bar-h:58px; --r4:8px; --r5:10px; --r6:16px; --pill:999px;
+  --font:'Archivo',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --sh-sm:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+  --sh-md:0 8px 24px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --sh-lg:0 24px 48px rgba(0,0,0,.08),0 8px 16px rgba(0,0,0,.04);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--page);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--s4);border-radius:99px}
+button,input,select,textarea{font-family:var(--font)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--s4);border-radius:99px}
 
-/* ── LAYOUT ── */
 #shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#bar{height:var(--bar-h);background:rgba(255,255,255,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:100;flex-shrink:0;gap:12px}
+.bar-left{display:flex;align-items:center;gap:12px}
+.bar-logo{width:32px;height:32px;background:var(--brand);border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(var(--brand-rgb),.3);transition:background .4s}
+.bar-wordmark{font-size:16px;font-weight:800;letter-spacing:-.5px}
+.bar-wordmark em{color:var(--brand);font-style:normal;transition:color .4s}
+.bar-ver{font-size:10px;font-weight:700;color:var(--t3);background:var(--s3);padding:2px 7px;border-radius:99px;letter-spacing:.4px}
+.ent-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border-radius:99px;background:rgba(var(--brand-rgb),.09);color:var(--brand-deep);font-size:12px;font-weight:700;transition:all .4s}
+.ent-chip i{width:10px;height:10px;border-radius:50%;background:var(--brand);display:block;transition:background .4s}
+.bar-right{display:flex;align-items:center;gap:6px}
+.btn-ghost{background:none;border:none;color:var(--t3);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;transition:all .2s}
+.btn-ghost:hover{color:var(--text);background:var(--s3)}
 
-#bar{height:var(--bar-h);background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:100;flex-shrink:0}
-.bar-left{display:flex;align-items:center;gap:12px;}
-.bar-logo{width:32px;height:32px;background:var(--brand);border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(1,71,81,0.25)}
-.bar-wordmark{font-size:16px;font-weight:800;letter-spacing:-0.5px}
-.bar-wordmark em{color:var(--brand);font-style:normal}
+#view-container{flex:1;display:flex;overflow:hidden}
+.wizard-panel{width:480px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
+.preview-panel{flex:1;background:var(--page);display:flex;flex-direction:column;align-items:center;padding:36px;overflow-y:auto}
 
-.btn-ghost{background:none;border:none;color:var(--t3);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:color .2s}
-.btn-ghost:hover{color:var(--brand)}
-
-#view-container{flex:1;display:flex;overflow:hidden;position:relative}
-
-/* ── EDITOR VIEW (WIZARD) ── */
-.wizard-panel{width:460px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
-.preview-panel{flex:1;background:var(--page);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px;overflow-y:auto}
-
-/* Wizard Header / Progress */
-.wiz-header{padding:32px 40px 24px;border-bottom:1px solid var(--border)}
+.wiz-header{padding:28px 40px 22px;border-bottom:1px solid var(--border)}
 .progress-bar{display:flex;gap:8px}
-.prog-dot{flex:1;height:4px;background:var(--s3);border-radius:var(--pill);transition:all .4s var(--spring)}
+.prog-dot{flex:1;height:4px;background:var(--s3);border-radius:var(--pill);transition:all .4s var(--spring);cursor:pointer}
 .prog-dot.active{background:var(--brand)}
-.prog-dot.done{background:var(--brand);opacity:0.4}
+.prog-dot.done{background:var(--brand);opacity:.4}
+.prog-lbls{display:flex;gap:8px;margin-top:10px}
+.prog-lbls span{flex:1;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t4);transition:color .3s}
+.prog-lbls span.on{color:var(--text)}
 
-/* Wizard Body */
 .wiz-body{flex:1;position:relative;overflow:hidden}
-.wiz-step{position:absolute;inset:0;padding:40px;opacity:0;pointer-events:none;transform:translateX(20px);transition:all 0.4s var(--spring);overflow-y:auto}
+.wiz-step{position:absolute;inset:0;padding:34px 40px 40px;opacity:0;pointer-events:none;transform:translateX(20px);transition:all .4s var(--spring);overflow-y:auto}
 .wiz-step.active{opacity:1;pointer-events:all;transform:translateX(0)}
 .wiz-step.prev{transform:translateX(-20px)}
+.step-title{font-size:24px;font-weight:800;letter-spacing:-.8px;margin-bottom:6px}
+.step-sub{font-size:14px;color:var(--t3);margin-bottom:28px}
 
-.step-title{font-size:24px;font-weight:800;letter-spacing:-0.8px;margin-bottom:8px}
-.step-sub{font-size:14px;color:var(--t3);margin-bottom:32px}
-
-/* Beautiful Inputs */
-.field{margin-bottom:24px;position:relative}
-.flbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
-.flbl span {color: #FF3B30; margin-left: 4px; font-weight: normal;}
-.ctrl{width:100%;background:var(--s2);border:1px solid transparent;border-radius:var(--r5);padding:14px 16px;color:var(--text);font-size:15px;font-family:var(--font);font-weight:500;outline:none;transition:all .2s ease}
+.field{margin-bottom:22px}
+.flbl{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.flbl .req{color:#FF3B30;margin-left:4px;font-weight:500}
+.flbl .opt{color:var(--t4);font-weight:600;text-transform:none;letter-spacing:0}
+.ctrl{width:100%;background:var(--s2);border:1px solid transparent;border-radius:var(--r5);padding:13px 16px;color:var(--text);font-size:15px;font-weight:500;outline:none;transition:all .2s}
 .ctrl:hover{background:var(--s3)}
-.ctrl:focus{background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 4px rgba(1,71,81,0.1)}
-textarea.ctrl{resize:vertical;min-height:100px;line-height:1.5}
-select.ctrl{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233A3A40' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.ctrl:focus{background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 4px rgba(var(--brand-rgb),.12)}
+.ctrl.bad{border-color:#FF3B30;background:#FFF5F4}
+textarea.ctrl{resize:vertical;min-height:80px;line-height:1.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.email-input-group{display:flex;align-items:center;background:var(--s2);border:1px solid transparent;border-radius:var(--r5);transition:all .2s;overflow:hidden}
+.email-input-group:focus-within{background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 4px rgba(var(--brand-rgb),.12)}
+.email-input-group .ctrl{border:none;box-shadow:none;border-radius:0;background:transparent;flex:1;padding-right:4px;min-width:0}
+.email-suffix{padding-right:16px;font-size:15px;font-weight:500;color:var(--t4);user-select:none;white-space:nowrap}
+.hint{font-size:12px;color:var(--t3);margin-top:7px}
 
-.email-input-group { display: flex; align-items: center; background: var(--s2); border: 1px solid transparent; border-radius: var(--r5); transition: all .2s ease; overflow:hidden}
-.email-input-group:focus-within { background: var(--surface); border-color: var(--brand); box-shadow: 0 0 0 4px rgba(1,71,81,0.1); }
-.email-input-group .ctrl { border: none; box-shadow: none; border-radius: 0; background: transparent; flex: 1; padding-right: 4px; }
-.email-suffix { padding-right: 16px; font-size: 15px; font-weight: 500; color: var(--t4); user-select: none; }
+/* Entity cards */
+.ent-grid{display:flex;flex-direction:column;gap:14px}
+.ent-card{position:relative;border:1.5px solid var(--border2);border-radius:14px;padding:22px 22px 18px;cursor:pointer;transition:all .25s;background:var(--surface);text-align:left;width:100%}
+.ent-card:hover{border-color:var(--t4);transform:translateY(-1px);box-shadow:var(--sh-md)}
+.ent-card.sel{border-color:var(--ec);box-shadow:0 0 0 4px color-mix(in srgb,var(--ec) 15%,transparent),var(--sh-md)}
+.ent-card .logo-box{height:54px;display:flex;align-items:center;margin-bottom:16px}
+.ent-card .logo-box svg{height:100%;width:auto;max-width:100%}
+.ent-card .legal{font-size:15px;font-weight:700;color:var(--text)}
+.ent-card .meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--t3);font-weight:500}
+.ent-card .sw{width:12px;height:12px;border-radius:4px;background:var(--ec)}
+.ent-card .tick{position:absolute;top:16px;right:16px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;transition:all .25s;color:#fff;font-size:13px;font-weight:800}
+.ent-card.sel .tick{background:var(--ec);border-color:var(--ec)}
 
-/* Memory Pills */
-.mem-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pill{background:var(--surface);border:1px solid var(--border2);color:var(--t2);font-size:11px;font-weight:600;padding:6px 12px;border-radius:var(--pill);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
-.pill:hover{background:var(--s3);border-color:var(--t3);color:var(--text)}
+/* Segmented */
+.seg{display:flex;background:var(--s3);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:none;padding:9px 6px;border-radius:8px;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-sm)}
+.seg .dot{width:10px;height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}
 
-/* Wizard Footer */
-.wiz-foot{padding:24px 40px;border-top:1px solid var(--border);display:flex;justify-content:space-between;background:var(--surface);z-index:20;flex-shrink:0}
-.btn{padding:0 20px;height:44px;border-radius:var(--r5);border:none;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .2s var(--spring);display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(1,71,81,0.25)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(1,71,81,0.35);background:#025c68}
+/* Toggle rows */
+.tg-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--s3)}
+.tg-row:last-child{border-bottom:1px solid var(--s3)}
+.tg-row b{display:block;font-size:14px;font-weight:600}
+.tg-row small{display:block;font-size:12px;color:var(--t3)}
+.switch{position:relative;width:40px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--s4);border-radius:99px;cursor:pointer;transition:background .2s}
+.switch span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s var(--spring)}
+.switch input:checked+span{background:var(--brand)}
+.switch input:checked+span::after{transform:translateX(16px)}
+.sub-field{margin:-4px 0 12px}
+
+.mem-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{background:var(--surface);border:1px solid var(--border2);color:var(--t2);font-size:11px;font-weight:600;padding:6px 10px 6px 12px;border-radius:var(--pill);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;max-width:100%}
+.pill:hover{border-color:var(--brand);color:var(--text)}
+.pill .x{color:var(--t4);font-size:13px;line-height:1;padding:0 2px}
+.pill .x:hover{color:#FF3B30}
+
+.wiz-foot{padding:20px 40px;border-top:1px solid var(--border);display:flex;gap:12px;background:var(--surface);flex-shrink:0}
+.btn{padding:0 20px;height:46px;border-radius:var(--r5);border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s var(--spring);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(var(--brand-rgb),.3);flex:1}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(var(--brand-rgb),.38);filter:brightness(.96)}
 .btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border2);box-shadow:var(--sh-sm)}
-.btn-secondary:hover{background:var(--s2);border-color:var(--t4)}
-.btn-download{background:#000;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,0.25)}
-.btn-download:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.35);background:#333}
+.btn-secondary:hover{background:var(--s2)}
+.btn-dark{background:#0B0B0E;color:#fff;flex:1;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.btn-dark:hover{transform:translateY(-2px);background:#26262c}
+.export-row{display:flex;gap:10px;margin-top:22px}
+.export-row .btn{flex:1;height:44px;font-size:13px}
 
-/* Canvas Display */
-.canvas-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r6);padding:40px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;gap:40px;align-items:center;width:100%;max-width:900px}
-.canvas-section{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px}
-.canvas-lbl{font-size:12px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:1px;width:100%;text-align:left;border-bottom:1px solid var(--s3);padding-bottom:12px}
-canvas{width:100%;height:auto;border:1px solid var(--border2);box-shadow:var(--sh-md);background:#fff;border-radius:4px;transition:all 0.3s ease}
+/* Preview */
+.pv-top{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.pv-meta{font-size:12px;color:var(--t3);font-weight:600;display:flex;gap:14px;align-items:center}
+.pv-meta b{color:var(--text)}
+.canvas-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r6);padding:36px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;gap:34px;width:100%;max-width:920px}
+.canvas-section{display:flex;flex-direction:column;gap:14px}
+.canvas-lbl{font-size:12px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--s3);padding-bottom:10px;display:flex;justify-content:space-between}
+.card-stage{perspective:1400px}
+.card-stage canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.06);transition:transform .5s var(--spring),box-shadow .5s;transform-style:preserve-3d}
+.card-stage:hover canvas{transform:rotateX(4deg) rotateY(-5deg) translateY(-2px);box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 50px rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.06)}
+.warns{width:100%;max-width:920px;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.warn{font-size:12px;font-weight:600;color:#8A5300;background:#FFF6E5;border:1px solid #FFE2AE;padding:8px 12px;border-radius:8px}
 
-/* Toasts */
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(10,10,14,.4);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:18px;box-shadow:var(--sh-lg);width:100%;max-width:640px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{padding:24px 28px 8px}
+.modal-hd h3{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.modal-hd p{font-size:13px;color:var(--t3);margin-top:4px}
+.modal-bd{padding:12px 28px;overflow:auto}
+.modal-ft{padding:18px 28px 24px;display:flex;gap:10px;border-top:1px solid var(--s3)}
+.b-stats{display:flex;gap:10px;margin-bottom:14px}
+.b-stat{flex:1;background:var(--s2);border-radius:10px;padding:12px 14px}
+.b-stat b{font-size:22px;font-weight:800;display:block;letter-spacing:-.5px}
+.b-stat span{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+table.b-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.b-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--t4);padding:6px 8px;border-bottom:1px solid var(--s3)}
+.b-tbl td{padding:7px 8px;border-bottom:1px solid var(--s3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.etag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;color:#fff}
+.b-prog{height:6px;background:var(--s3);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
+.b-prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+
 .toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:var(--text);color:#fff;padding:14px 20px;border-radius:var(--r5);font-size:14px;font-weight:500;box-shadow:var(--sh-lg);transform:translateY(20px);opacity:0;transition:all 0.3s var(--spring);display:flex;align-items:center;gap:10px}
+.toast{background:var(--text);color:#fff;padding:13px 18px;border-radius:var(--r5);font-size:14px;font-weight:500;box-shadow:var(--sh-lg);transform:translateY(20px);opacity:0;transition:all .3s var(--spring);display:flex;align-items:center;gap:10px}
 .toast.show{transform:translateY(0);opacity:1}
 .toast.success{background:var(--brand)}
 .toast.error{background:#FF3B30}
 
-#renderCanvas { display: none; }
-
-/* ── MOBILE RESPONSIVENESS ── */
-@media (max-width: 768px) {
-  #shell { overflow: auto; }
-  #view-container { flex-direction: column; overflow: visible; }
-  .wizard-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 500px; position: relative;}
-  .preview-panel { padding: 24px; overflow: visible; }
-  .canvas-wrap { padding: 24px; gap: 24px; }
-  .wiz-header { padding: 24px; }
-  .wiz-step { padding: 24px; }
-  .wiz-foot { padding: 16px 24px; position: sticky; bottom: 0; }
+@media (max-width:900px){
+  #shell{overflow:auto;height:auto;min-height:100vh}
+  #view-container{flex-direction:column;overflow:visible}
+  .wizard-panel{width:100%;border-right:none;border-bottom:1px solid var(--border);min-height:620px;position:relative}
+  .preview-panel{padding:20px;overflow:visible}
+  .canvas-wrap{padding:18px;gap:22px}
+  .wiz-header,.wiz-step{padding-left:22px;padding-right:22px}
+  .wiz-foot{padding:14px 22px;position:sticky;bottom:0}
+  .ent-chip,.bar-ver{display:none}
 }
 </style>
 </head>
@@ -138,112 +186,218 @@ canvas{width:100%;height:auto;border:1px solid var(--border2);box-shadow:var(--s
   <div class="bar-left">
     <div class="bar-logo">B</div>
     <span class="bar-wordmark">BC<em>LAB</em></span>
+    <span class="bar-ver">V2</span>
+    <span class="ent-chip" id="ent-chip"><i></i><span id="ent-chip-txt">SCAPL</span></span>
   </div>
-  <div>
-    <button class="btn-ghost" onclick="document.getElementById('csv-upload').click()">📁 Batch Upload CSV</button>
-    <input type="file" id="csv-upload" accept=".csv" style="display:none" onchange="processCSV(event)">
+  <div class="bar-right">
+    <button class="btn-ghost" onclick="downloadTemplate()" title="CSV template for batch generation">⤓ CSV template</button>
+    <button class="btn-ghost" onclick="document.getElementById('csv-upload').click()">📁 Batch upload</button>
+    <input type="file" id="csv-upload" accept=".csv,text/csv" style="display:none" onchange="processCSV(event)">
+    <button class="btn-ghost" onclick="resetAll()" title="Clear the form">↺ Reset</button>
   </div>
 </div>
 
 <div id="view-container">
-  
   <div class="wizard-panel">
     <div class="wiz-header">
       <div class="progress-bar">
-        <div class="prog-dot active" id="dot-1"></div>
-        <div class="prog-dot" id="dot-2"></div>
-        <div class="prog-dot" id="dot-3"></div>
+        <div class="prog-dot active" data-step="1"></div>
+        <div class="prog-dot" data-step="2"></div>
+        <div class="prog-dot" data-step="3"></div>
+        <div class="prog-dot" data-step="4"></div>
       </div>
+      <div class="prog-lbls"><span>Entity</span><span>Identity</span><span>Contact</span><span>Design</span></div>
     </div>
 
     <div class="wiz-body">
-      
+      <!-- STEP 1: ENTITY -->
       <div class="wiz-step active" id="step-1">
-        <div class="step-title">Employee Identity</div>
+        <div class="step-title">Choose the entity</div>
+        <div class="step-sub">The card's logo, colour and legal name follow this choice.</div>
+        <div class="ent-grid" id="ent-grid"></div>
+      </div>
+
+      <!-- STEP 2: IDENTITY -->
+      <div class="wiz-step" id="step-2">
+        <div class="step-title">Employee identity</div>
         <div class="step-sub">Who is this business card for?</div>
-        
         <div class="field">
-          <label class="flbl">Full Name <span>*</span></label>
-          <input type="text" class="ctrl" id="f-name" placeholder="e.g. Harsh Vishwakarma" oninput="handleStateChange()">
+          <label class="flbl">Full name <span class="req">*</span></label>
+          <input type="text" class="ctrl" id="f-name" placeholder="e.g. Harsh Vishwakarma" autocomplete="off">
         </div>
         <div class="field">
-          <label class="flbl">Designation <span>*</span></label>
-          <textarea class="ctrl" id="f-desig" style="min-height:80px" placeholder="e.g. Key Account Associate" oninput="handleStateChange()"></textarea>
+          <label class="flbl">Designation <span class="req">*</span></label>
+          <textarea class="ctrl" id="f-desig" placeholder="e.g. Creative Designer, Brand &amp; Experience"></textarea>
+          <div class="hint">Press Enter to force a line break on the card.</div>
         </div>
       </div>
 
-      <div class="wiz-step" id="step-2">
-        <div class="step-title">Contact Details</div>
+      <!-- STEP 3: CONTACT -->
+      <div class="wiz-step" id="step-3">
+        <div class="step-title">Contact details</div>
         <div class="step-sub">How can clients reach them?</div>
-        
-        <div class="field">
-          <label class="flbl">Phone Number <span>*</span></label>
-          <input type="text" class="ctrl" id="f-phone" placeholder="+91 00000 00000" oninput="formatPhone(); handleStateChange()">
-        </div>
-        <div class="field">
-          <label class="flbl">Email Prefix <span>*</span></label>
-          <div class="email-input-group">
-            <input type="text" class="ctrl" id="f-email" placeholder="first.last" oninput="handleStateChange()">
-            <span class="email-suffix">@snapmint.com</span>
+        <div class="row2">
+          <div class="field">
+            <label class="flbl">Phone <span class="req">*</span></label>
+            <input type="tel" class="ctrl" id="f-phone" placeholder="+91 98765 43210">
+          </div>
+          <div class="field">
+            <label class="flbl">Alt. phone <span class="opt">optional</span></label>
+            <input type="tel" class="ctrl" id="f-phone2" placeholder="+91 …">
           </div>
         </div>
         <div class="field">
-          <label class="flbl">Website <span>*</span></label>
-          <input type="text" class="ctrl" id="f-web" value="www.snapmint.com" oninput="handleStateChange()">
+          <label class="flbl">Email <span class="req">*</span></label>
+          <div class="email-input-group">
+            <input type="text" class="ctrl" id="f-email" placeholder="first.last" autocomplete="off">
+            <span class="email-suffix" id="email-suffix">@snapmint.com</span>
+          </div>
         </div>
-      </div>
-
-      <div class="wiz-step" id="step-3">
-        <div class="step-title">Location & Style</div>
-        <div class="step-sub">Final touches before printing.</div>
-        
         <div class="field">
-          <label class="flbl">Office Address <span>*</span></label>
-          <textarea class="ctrl" id="f-addr" style="min-height:90px" oninput="handleStateChange()"></textarea>
-          <div class="mem-pills" id="recent-addresses">
-            </div>
+          <label class="flbl">Website <span class="req">*</span></label>
+          <input type="text" class="ctrl" id="f-web">
         </div>
-        <div class="field" style="margin-top:32px">
-          <label class="flbl">Card Back Design <span>*</span></label>
-          <select class="ctrl" id="f-back" onchange="handleStateChange()">
-            <option value="dark">Solid Brand Green (#014751)</option>
-            <option value="white">Clean White Design</option>
-          </select>
+        <div class="field">
+          <label class="flbl">Office address <span class="req">*</span></label>
+          <textarea class="ctrl" id="f-addr" style="min-height:86px"></textarea>
+          <div class="mem-pills" id="recent-addresses"></div>
         </div>
       </div>
 
+      <!-- STEP 4: DESIGN -->
+      <div class="wiz-step" id="step-4">
+        <div class="step-title">Design &amp; export</div>
+        <div class="step-sub">Final touches before printing.</div>
+
+        <div class="field">
+          <label class="flbl">Front layout</label>
+          <div class="seg" data-key="layout">
+            <button data-v="classic">Classic split</button>
+            <button data-v="stacked">Stacked</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="flbl">Card back</label>
+          <div class="seg" data-key="back">
+            <button data-v="brand"><i class="dot" style="background:var(--brand)"></i>Brand</button>
+            <button data-v="white"><i class="dot" style="background:#fff"></i>White</button>
+            <button data-v="midnight"><i class="dot" style="background:#121214"></i>Midnight</button>
+          </div>
+        </div>
+        <div class="field" id="logo-style-field">
+          <label class="flbl">Logo colour <span class="opt">on light backgrounds</span></label>
+          <div class="seg" data-key="logoStyle">
+            <button data-v="two">Black + green</button>
+            <button data-v="mono">All green</button>
+          </div>
+        </div>
+
+        <div class="tg-row">
+          <div><b>Legal entity line</b><small>Prints the company name under the logo</small></div>
+          <label class="switch"><input type="checkbox" id="t-legal"><span></span></label>
+        </div>
+        <div class="sub-field" id="legal-wrap"><input type="text" class="ctrl" id="f-legal" style="font-size:14px;padding:10px 14px"></div>
+        <div class="tg-row">
+          <div><b>vCard QR on back</b><small>Scan to save the contact to a phone</small></div>
+          <label class="switch"><input type="checkbox" id="t-qr"><span></span></label>
+        </div>
+        <div class="tg-row">
+          <div><b>Printer marks</b><small>Adds 1/8″ bleed and crop marks to the PDF</small></div>
+          <label class="switch"><input type="checkbox" id="t-marks"><span></span></label>
+        </div>
+        <div class="tg-row">
+          <div><b>Safe-area guides</b><small>Preview only, never printed</small></div>
+          <label class="switch"><input type="checkbox" id="t-guides"><span></span></label>
+        </div>
+
+        <div class="export-row">
+          <button class="btn btn-secondary" onclick="downloadPNGs()">⬇ PNG (front + back)</button>
+          <button class="btn btn-secondary" onclick="copyVCard()">⧉ Copy vCard</button>
+        </div>
+      </div>
     </div>
 
     <div class="wiz-foot">
       <button class="btn btn-secondary" id="btn-prev" onclick="prevStep()" style="visibility:hidden">Back</button>
-      <button class="btn btn-primary" id="btn-next" onclick="nextStep()" style="flex:1; margin-left:12px;">Continue →</button>
-      <button class="btn btn-download" id="btn-finish" onclick="downloadFinalPDF()" style="flex:1; margin-left:12px; display:none;">⬇ Download Print PDF</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Continue →</button>
+      <button class="btn btn-dark" id="btn-finish" onclick="downloadPDF()" style="display:none">⬇ Download print PDF</button>
     </div>
   </div>
 
   <div class="preview-panel">
+    <div class="pv-top">
+      <div class="pv-meta"><span><b id="pv-ent">SCAPL</b> · <span id="pv-legal"></span></span></div>
+      <div class="pv-meta"><span>3.5 × 2 in</span><span>600 dpi</span></div>
+    </div>
     <div class="canvas-wrap">
       <div class="canvas-section">
-        <div class="canvas-lbl">Front Preview</div>
-        <canvas id="preview-front" width="1050" height="600"></canvas>
+        <div class="canvas-lbl"><span>Front</span></div>
+        <div class="card-stage"><canvas id="preview-front"></canvas></div>
       </div>
       <div class="canvas-section">
-        <div class="canvas-lbl">Back Preview</div>
-        <canvas id="preview-back" width="1050" height="600"></canvas>
+        <div class="canvas-lbl"><span>Back</span></div>
+        <div class="card-stage"><canvas id="preview-back"></canvas></div>
       </div>
     </div>
+    <div class="warns" id="warns"></div>
   </div>
-  
+</div>
 </div>
 
+<!-- Batch modal -->
+<div class="modal-bg" id="batch-modal">
+  <div class="modal">
+    <div class="modal-hd"><h3>Batch generate</h3><p>Uses the current design settings (layout, back, QR, printer marks). Rows without an entity use the one selected now.</p></div>
+    <div class="modal-bd">
+      <div class="b-stats" id="b-stats"></div>
+      <div class="tg-row" style="border-top:none;padding-top:0"><div><b>Also add one combined PDF</b><small>Every card in a single file, for the print vendor</small></div><label class="switch"><input type="checkbox" id="b-combined" checked><span></span></label></div>
+      <table class="b-tbl"><thead><tr><th>#</th><th>Entity</th><th>Name</th><th>Designation</th><th>Email</th></tr></thead><tbody id="b-rows"></tbody></table>
+      <div class="b-prog" id="b-prog"><i></i></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeBatch()">Cancel</button>
+      <button class="btn btn-primary" id="b-go" onclick="runBatch()">Generate ZIP</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast-wrap" id="toasts"></div>
-<canvas id="renderCanvas" width="1050" height="600"></canvas>
 
 <script>
-// --- CONSTANTS & ASSETS ---
-const BRAND_COLOR = "#014751";
+/* ═══════════════════════════════════════════════════════════
+   CONFIG — edit entity details here
+   ═══════════════════════════════════════════════════════════ */
+const LOGOS = {"scapl":{"w":1080,"h":225,"rule":"nonzero","parts":[{"role":"primary","d":"M112.154 59.4813L98.0178 86.6694C82.4419 78.1679 68.0569 73.5631 57.2759 73.5631C49.8452 73.5631 44.5738 76.4686 44.5738 82.5366C44.5738 100.499 112.636 91.7619 112.387 137.395C112.387 164.337 89.1528 179.143 57.9956 179.143C36.4285 179.143 15.5812 172.833 0 160.697L13.1837 133.997C27.8017 144.434 44.5738 150.26 58.9536 150.26C67.1041 150.26 73.09 147.35 73.09 141.282C73.09 122.102 6.22935 132.056 6.47273 86.1817C6.47273 59.24 28.9978 44.6757 58.9536 44.6757C77.6468 44.6757 96.3349 50.0148 112.154 59.4813Z"},{"role":"primary","d":"M257.394 94.7962V177.32H216.176V106.45C216.176 91.1565 207.306 81.6899 193.413 81.6899C178.313 81.6899 168.723 92.6145 167.051 108.149V177.32H125.589V46.4933H167.051V67.8546C176.154 52.5613 191.015 44.7993 210.185 44.5528C238.701 44.5528 257.394 64.2149 257.394 94.7962Z"},{"role":"primary","d":"M350.733 132.971V121.317H324.614C312.15 121.317 305.926 125.686 305.926 135.394C305.926 144.866 312.637 150.929 324.132 150.929C337.078 150.929 348.102 143.649 350.733 132.971V132.971ZM391.469 91.9527V177.388H350.976V162.341C342.593 173.507 328.927 179.328 311.435 179.328C283.877 179.328 267.105 162.341 267.105 138.31C267.105 113.55 284.597 98.991 316.707 98.7445H350.733V96.804C350.733 83.939 342.349 76.1717 325.577 76.1717C314.791 76.1717 300.649 80.0527 286.989 87.0962L275.25 59.4256C295.383 49.9591 313.59 44.6148 335.157 44.6148C370.627 44.6148 391.236 62.3364 391.469 91.9527"},{"role":"primary","d":"M511.541 111.383C511.541 91.4762 499.794 77.3973 482.538 77.3973C465.768 77.3973 454.022 91.4762 454.022 111.383C454.022 131.778 465.768 145.61 482.538 145.61C499.794 145.61 511.541 131.531 511.541 111.383ZM553.253 112.595C553.253 152.408 529.766 178.867 493.564 178.867C476.794 178.867 463.127 172.068 454.022 159.935V224.508H412.558V46.5641H454.022V63.8009C463.127 51.9041 476.307 45.1059 492.611 45.1059C529.046 45.1059 553.253 72.0521 553.253 112.595"},{"role":"primary","d":"M780.926 98.4607V177.352H762.236V103.559C762.236 80.743 749.052 67.3891 727.239 67.3891C701.118 68.1181 686.023 87.0528 686.023 114.484V177.352H667.09V103.559C667.09 80.743 654.148 67.3891 632.098 67.3891C606.215 68.1181 590.633 87.0528 590.633 114.484V177.352H572.171V49.4248H590.633V78.3145C599.022 58.4095 616.039 48.9422 638.809 48.701C662.532 48.701 678.83 61.0793 684.107 82.1958C692.009 59.6264 709.746 48.9422 733.956 48.701C763.433 48.701 780.926 67.6303 780.926 98.4607Z"},{"role":"primary","d":"M812.87 49.7652H831.322V177.691H812.87V49.7652ZM834.201 13.1077C834.201 20.6343 828.929 26.215 821.98 26.215C815.03 26.215 809.753 20.6343 809.753 13.1077C809.753 5.58636 815.03 0.000414134 821.98 0.000414134C828.929 0.000414134 834.201 5.58636 834.201 13.1077Z"},{"role":"primary","d":"M982.463 98.4673V177.352H963.775V103.565C963.775 80.9922 950.353 67.6394 928.066 67.6394C903.143 67.8859 887.806 84.3855 885.652 108.658V177.352H866.953V49.4354H885.652V77.5937C894.517 58.1729 911.527 48.9528 934.534 48.7116C964.728 48.7116 982.463 67.6394 982.463 98.4673Z"},{"role":"primary","d":"M1080 168.286C1071.13 174.355 1061.55 177.753 1051.48 178C1033.03 178 1019.37 166.833 1019.37 141.584V68.5205H1001.15V53.226H1019.37V19.4847H1037.82V53.226L1077.85 52.9847V68.5205H1037.82V138.185C1037.82 153.726 1043.81 159.548 1054.6 159.548C1061.07 159.548 1067.78 157.361 1074.73 152.992L1080 168.286Z"}]},"sfspl":{"w":2922,"h":890,"rule":"evenodd","parts":[{"role":"ink","d":"M104.0 644.9C70.0 640.7 45.2 631.1 23.3 613.5C14.5 606.5 4.8 595.8 2.2 590.4C1.0 587.7 0.9 586.5 1.8 584.6C2.4 583.2 11.4 575.1 21.7 566.5C43.8 548.2 44.3 548.0 51.2 555.8C68.2 574.7 82.4 583.5 105.9 589.8C114.2 592.0 117.7 592.3 131.5 592.4C150.8 592.5 160.0 590.5 175.5 583.0C198.4 572.0 211.2 553.2 211.3 530.5C211.4 510.7 202.4 494.7 185.6 484.6C180.0 481.3 144.3 468.9 94.5 453.1C65.7 444.0 53.5 437.4 38.7 423.1C25.3 410.1 15.8 393.8 10.8 375.2C7.9 363.9 7.2 342.4 9.5 329.0C15.7 291.9 37.3 263.1 71.4 246.5C83.9 240.4 93.5 237.1 107.1 234.1C139.3 227.2 176.6 229.0 209.3 239.1C229.7 245.4 246.0 254.9 259.6 268.5C264.2 273.1 268.0 277.3 268.0 277.9C268.0 278.7 254.0 291.1 223.8 316.8C222.2 318.2 221.3 317.6 213.2 309.8C208.4 305.2 201.3 299.5 197.4 297.2C172.9 282.6 139.9 279.7 111.2 289.4C100.2 293.2 94.2 296.9 86.5 304.5C69.5 321.5 65.3 346.2 75.7 368.0C79.8 376.6 91.8 387.9 102.1 392.9C113.1 398.1 132.4 404.6 159.0 412.1C188.9 420.5 200.9 424.5 212.9 430.1C244.7 445.0 263.9 466.5 271.1 495.2C273.8 506.1 274.8 529.5 273.0 542.3C266.1 593.6 228.2 630.5 169.5 643.0C161.3 644.8 155.3 645.2 135.5 645.5C122.3 645.7 108.1 645.5 104.0 644.9ZM343.0 438.7L343.0 239.0L377.3 239.0L411.5 239.0L426.0 259.3C457.3 303.3 620.5 530.3 628.4 541.0L632.5 546.5L633.0 393.0L633.5 239.5L661.7 239.2L689.8 239.0L692.0 241.7L694.2 244.5L693.8 440.2C693.7 547.8 693.2 636.1 692.9 636.4C692.6 636.8 677.0 637.3 658.4 637.7L624.5 638.2L584.0 581.4C561.7 550.1 526.2 500.0 505.0 470.0C483.8 440.0 452.6 396.3 435.5 372.7L404.5 330.0L404.2 483.5L404.0 637.0L395.2 637.0C390.4 637.0 376.7 637.3 364.8 637.7L343.0 638.3L343.0 438.7ZM764.6 637.3C739.7 637.0 737.8 636.8 738.3 635.2C739.4 631.1 825.1 445.6 871.2 347.0L921.6 239.5L944.8 239.2L967.9 239.0L969.6 241.4C972.0 245.2 1113.2 565.9 1129.0 603.5L1142.8 636.5L1127.7 637.1C1119.3 637.5 1104.4 637.8 1094.4 637.9L1076.3 638.0L1056.5 591.5L1036.7 545.0L940.6 545.0L844.5 545.0L824.5 591.3L804.5 637.5L798.0 637.5C794.4 637.6 779.4 637.4 764.6 637.3ZM1200.8 637.3L1189.0 636.9L1189.0 437.9L1189.0 238.9L1276.2 239.3L1363.5 239.6L1375.0 242.2C1397.9 247.3 1416.4 255.7 1429.0 266.7C1441.9 278.0 1448.5 286.1 1454.1 297.5C1472.1 334.4 1469.3 386.2 1447.5 419.0C1435.4 437.3 1414.5 452.2 1389.7 460.5C1370.0 467.0 1367.5 467.3 1305.2 467.7L1249.0 468.2L1249.0 551.0L1249.0 633.9L1246.4 635.9C1243.6 638.1 1238.5 638.3 1200.8 637.3ZM1014.0 490.9C1014.0 489.8 945.7 325.4 943.4 321.0L942.1 318.5L940.6 322.2C939.7 324.2 923.2 362.3 903.9 406.7C884.6 451.1 868.4 488.5 867.9 489.8L867.0 492.0L940.5 492.0C993.0 492.0 1014.0 491.7 1014.0 490.9ZM1348.3 413.6C1360.9 411.2 1368.7 408.6 1375.5 404.5C1387.2 397.5 1395.2 387.2 1399.6 373.7C1401.9 366.7 1402.3 363.7 1402.4 353.5C1402.4 344.6 1402.0 339.9 1400.6 335.5C1394.4 315.0 1379.8 301.1 1358.5 295.5C1343.7 291.6 1334.6 291.0 1291.2 291.0L1249.0 291.0L1249.0 352.8C1249.0 386.8 1249.3 415.0 1249.8 415.4C1250.2 415.8 1270.5 416.0 1295.0 415.7C1331.1 415.4 1341.1 415.0 1348.3 413.6Z"},{"role":"primary","d":"M1513.0 438.5L1513.0 239.0L1543.5 239.0L1574.0 239.0L1574.0 438.5L1574.0 638.0L1543.5 638.0L1513.0 638.0L1513.0 438.5ZM1882.0 479.6L1882.0 321.1L1854.2 349.3C1838.9 364.8 1808.6 395.9 1787.0 418.5C1765.3 441.1 1746.1 460.5 1744.3 461.8C1742.5 463.0 1739.6 464.0 1737.6 464.0L1734.2 464.0L1675.7 378.8C1643.6 331.9 1610.4 283.5 1602.0 271.2C1587.8 250.3 1583.8 242.8 1585.9 240.7C1586.3 240.3 1587.8 240.3 1589.1 240.9C1590.5 241.4 1622.0 264.9 1659.1 293.1C1696.2 321.3 1727.2 344.4 1728.0 344.4C1728.8 344.4 1829.9 267.5 1952.5 173.4C2075.2 79.4 2176.7 1.9 2178.2 1.3C2180.7 0.2 2180.9 0.3 2181.5 3.2C2182.2 6.0 2181.6 6.9 2173.8 14.9C2169.1 19.6 2132.7 57.5 2092.9 99.0C2053.1 140.5 2007.5 188.0 1991.5 204.5C1975.6 221.0 1958.5 239.0 1953.5 244.4L1944.5 254.3L1943.9 445.9C1943.6 551.3 1943.3 637.6 1943.2 637.8C1943.1 637.9 1929.3 638.0 1912.5 638.0L1882.0 638.0L1882.0 479.6ZM2034.0 438.5L2034.0 239.0L2065.0 239.0L2096.0 239.0L2096.0 438.5L2096.0 638.0L2065.0 638.0L2034.0 638.0L2034.0 438.5ZM2189.0 454.9C2189.0 354.5 2189.3 264.8 2189.7 255.6L2190.3 239.0L2225.9 239.2L2261.5 239.5L2282.3 268.0C2293.8 283.7 2326.6 329.1 2355.3 369.0C2383.9 408.9 2424.9 465.7 2446.4 495.3L2485.5 549.1L2486.0 396.8C2486.5 236.9 2486.4 241.2 2490.8 239.3C2491.7 238.8 2504.8 238.6 2519.8 238.8L2547.0 239.1L2547.0 438.6L2547.0 638.0L2511.7 638.0L2476.4 638.0L2402.5 534.8C2361.9 478.0 2310.8 407.1 2289.1 377.4L2249.5 323.2L2248.7 479.9C2248.2 566.0 2247.8 636.6 2247.7 636.7C2247.6 636.8 2234.3 637.0 2218.2 637.2L2189.0 637.5L2189.0 454.9ZM2746.2 637.3L2728.0 637.0L2728.0 465.5L2728.0 294.0L2663.8 294.0L2599.7 294.0L2600.3 278.2C2600.7 269.6 2601.0 257.2 2601.0 250.8L2601.0 239.0L2759.9 239.0L2918.8 239.0L2919.4 248.8C2919.7 254.1 2920.3 265.1 2920.6 273.2C2921.2 287.2 2921.1 288.0 2919.0 290.9L2916.9 294.0L2852.9 294.0L2789.0 294.0L2789.0 466.0L2789.0 638.0L2776.8 637.8C2770.0 637.6 2756.3 637.4 2746.2 637.3Z"},{"role":"ink","d":"M967.6 887.5C958.3 885.7 946.9 881.3 938.6 876.3C931.7 872.1 919.5 860.8 914.5 854.1C909.1 846.6 903.0 833.5 900.2 823.1C898.0 814.6 897.7 811.5 897.6 797.0C897.6 783.0 898.0 779.3 899.8 772.5C909.1 739.0 934.3 715.3 968.0 708.4C979.1 706.2 1001.0 706.9 1012.0 709.9C1023.8 713.1 1035.1 719.2 1043.1 726.7C1046.9 730.3 1050.0 733.6 1050.0 734.0C1050.0 734.8 1036.5 744.0 1035.3 744.0C1035.0 744.0 1032.7 742.0 1030.4 739.6C1018.0 726.6 997.8 720.2 978.2 722.9C946.8 727.3 924.0 748.8 917.3 780.3C915.4 789.4 916.1 811.6 918.5 820.5C924.7 843.3 942.3 862.0 964.5 869.6C975.1 873.2 991.2 874.0 1002.4 871.5C1013.2 869.1 1024.4 863.2 1032.7 855.6L1039.6 849.2L1046.0 853.1C1049.6 855.2 1052.6 857.4 1052.8 857.9C1053.3 859.3 1045.2 868.8 1039.7 873.1C1033.0 878.5 1022.6 883.4 1012.5 886.1C1001.9 888.9 978.9 889.6 967.6 887.5ZM1672.5 887.6C1658.0 884.8 1646.2 878.4 1637.8 869.1C1635.1 866.2 1633.0 863.5 1633.0 863.1C1633.0 862.7 1636.3 860.1 1640.3 857.3L1647.5 852.2L1650.5 856.3C1654.9 862.2 1664.2 868.7 1671.8 871.1C1685.2 875.2 1704.5 872.5 1714.8 865.0C1730.0 854.0 1732.0 832.9 1719.2 819.7C1714.2 814.5 1713.4 814.1 1685.9 804.5C1661.2 795.9 1654.6 792.6 1648.7 786.1C1640.0 776.5 1636.5 766.2 1637.2 752.3C1637.7 744.1 1638.2 742.0 1641.4 735.6C1650.7 716.8 1668.8 707.0 1694.5 707.0C1707.3 707.0 1717.4 709.1 1726.7 713.8C1733.2 717.1 1743.0 725.4 1743.0 727.6C1743.0 728.4 1739.9 731.1 1736.0 733.6L1729.1 738.2L1724.6 734.3C1705.6 717.6 1676.6 718.2 1661.1 735.7C1649.3 748.9 1655.0 772.3 1672.0 781.0C1674.4 782.2 1685.3 786.1 1696.4 789.6C1721.1 797.4 1727.4 800.5 1734.5 808.1C1741.5 815.7 1744.2 822.6 1744.8 834.7C1746.1 861.4 1733.0 879.6 1707.5 886.5C1699.3 888.8 1681.3 889.3 1672.5 887.6ZM2496.8 888.0C2459.9 882.2 2433.1 858.4 2424.1 823.4C2410.1 769.3 2440.5 718.1 2492.5 708.3C2503.8 706.1 2525.8 707.0 2536.0 710.0C2547.3 713.3 2558.5 719.5 2566.4 727.0L2573.3 733.6L2566.2 738.4L2559.2 743.2L2552.3 737.7C2538.7 726.8 2527.0 722.6 2510.5 722.6C2497.4 722.6 2490.1 724.4 2478.0 730.3C2466.0 736.1 2454.1 748.0 2448.3 760.0C2431.9 793.5 2437.9 833.2 2462.8 856.2C2469.7 862.5 2481.9 869.0 2491.5 871.5C2514.7 877.6 2539.3 871.6 2555.2 855.9L2562.2 849.0L2569.0 853.2L2575.8 857.5L2574.2 860.3C2573.3 861.9 2569.5 866.1 2565.8 869.6C2557.8 877.1 2544.7 883.9 2533.0 886.5C2524.3 888.5 2505.0 889.3 2496.8 888.0ZM2837.5 887.5C2822.8 885.1 2809.1 877.5 2802.6 868.1C2799.3 863.4 2799.2 863.5 2807.8 856.7L2813.7 852.1L2816.8 856.2C2826.2 868.4 2844.2 875.4 2860.0 872.9C2874.0 870.7 2887.1 861.6 2891.0 851.4C2895.4 839.5 2892.9 827.8 2884.1 818.9C2878.5 813.4 2878.4 813.3 2857.0 806.1C2845.2 802.0 2832.3 797.2 2828.5 795.4C2811.5 787.5 2803.0 774.1 2803.0 755.5C2803.0 731.6 2818.4 713.7 2843.2 708.6C2852.9 706.6 2869.5 706.6 2877.9 708.5C2886.6 710.6 2896.9 716.2 2903.1 722.3C2908.1 727.2 2908.2 727.4 2906.2 728.9C2905.1 729.8 2902.0 732.4 2899.3 734.7L2894.3 738.9L2890.9 735.4C2875.7 719.6 2849.9 717.6 2832.5 730.8C2825.3 736.3 2821.8 742.4 2821.2 750.8C2820.4 763.1 2824.6 772.2 2834.4 778.9C2836.9 780.6 2848.6 785.3 2862.6 790.1C2875.7 794.6 2888.2 799.1 2890.3 800.2C2914.7 812.5 2918.4 852.1 2897.0 873.0C2890.8 879.1 2881.6 884.2 2872.5 886.5C2863.7 888.8 2848.1 889.2 2837.5 887.5ZM2635.7 824.1C2635.3 790.3 2635.0 751.0 2635.0 736.8L2635.0 711.0L2689.0 711.0L2743.0 711.0L2743.0 713.2C2743.0 714.5 2742.7 717.9 2742.4 720.7L2741.7 726.0L2697.6 726.2L2653.5 726.5L2653.2 756.1L2653.0 785.7L2662.1 786.3C2667.2 786.7 2685.9 787.0 2703.7 787.0L2736.0 787.0L2736.0 794.0L2736.0 801.0L2694.6 801.0L2653.3 801.0L2652.6 805.1C2651.8 809.8 2651.9 863.5 2652.6 866.6C2653.1 868.7 2653.4 868.7 2698.3 869.5C2723.2 869.9 2743.8 870.4 2744.2 870.7C2745.5 871.4 2745.1 881.5 2743.7 883.3C2742.6 884.9 2738.2 885.1 2689.4 885.3L2636.3 885.5L2635.7 824.1ZM15.0 798.0L15.0 711.0L68.0 711.0L121.0 711.0L121.0 713.2C121.0 714.5 120.7 717.9 120.4 720.8L119.7 726.0L76.4 726.0L33.0 726.0L33.0 756.0L33.0 786.0L73.0 786.0L113.0 786.0L113.0 791.8C113.0 794.9 113.3 798.5 113.6 799.8L114.2 802.0L73.6 802.0L33.0 802.0L33.0 843.5L33.0 885.0L24.0 885.0L15.0 885.0L15.0 798.0ZM177.0 798.0L177.0 711.0L186.5 711.0L196.0 711.0L196.0 798.0L196.0 885.0L186.5 885.0L177.0 885.0L177.0 798.0ZM338.0 810.7C308.6 769.7 284.2 736.1 283.8 736.1C283.3 736.0 283.0 769.3 283.0 810.0L283.0 884.0L274.5 884.0L266.0 884.0L266.0 797.5L266.0 710.9L277.2 711.2L288.4 711.5L341.5 784.7L394.5 858.0L395.1 830.7C395.5 815.8 395.8 782.7 395.9 757.2L396.0 711.0L404.3 711.0L412.7 711.0L413.3 728.2C413.7 737.7 414.0 776.7 414.0 814.8L414.0 884.0L409.2 884.0C406.6 884.0 401.6 884.3 398.0 884.6L391.5 885.2L338.0 810.7ZM466.0 884.1C466.0 883.0 501.6 800.8 525.7 746.2L541.3 710.9L550.7 711.2L560.1 711.5L577.1 751.0C591.5 784.4 632.2 879.7 633.7 883.8C634.1 884.8 632.0 885.0 624.0 884.8L613.8 884.5L604.4 862.1C599.3 849.8 594.7 839.3 594.2 838.8C593.8 838.4 573.4 838.1 548.9 838.2L504.5 838.5L494.9 861.5L485.3 884.5L475.6 884.8C469.8 885.0 466.0 884.7 466.0 884.1ZM693.0 798.0L693.0 711.0L704.2 711.0L715.5 711.0L739.9 745.3C753.4 764.1 777.5 797.1 793.4 818.7L822.5 857.9L822.8 784.4L823.0 711.0L832.0 711.0L841.0 711.0L841.0 798.0L841.0 885.0L829.8 885.0L818.5 885.0L790.3 845.7C774.8 824.2 755.3 796.9 747.0 785.2C738.7 773.5 727.3 758.2 721.7 751.2L711.5 738.5L710.9 792.0C710.6 821.4 710.2 854.4 710.1 865.2L710.0 885.0L701.5 885.0L693.0 885.0L693.0 798.0ZM1109.0 798.0L1109.0 711.0L1118.0 711.0L1127.0 711.0L1127.0 798.0L1127.0 885.0L1118.0 885.0L1109.0 885.0L1109.0 798.0ZM1183.8 884.3C1181.1 884.1 1179.0 883.7 1179.0 883.4C1179.0 881.9 1193.8 848.5 1223.3 783.7L1256.4 710.9L1264.9 711.2L1273.4 711.5L1311.2 797.5C1332.0 844.8 1349.0 883.8 1349.0 884.2C1349.0 884.7 1344.6 885.0 1339.1 885.0L1329.3 885.0L1319.4 862.0L1309.5 839.0L1275.9 839.0C1257.4 839.0 1236.9 838.7 1230.4 838.4L1218.4 837.7L1208.1 861.4L1197.7 885.0L1193.1 884.8C1190.6 884.7 1186.4 884.5 1183.8 884.3ZM1402.0 798.0L1402.0 711.0L1410.5 711.0L1419.0 711.0L1419.0 790.0L1419.0 869.0L1459.0 869.0L1499.0 869.0L1499.0 877.0L1499.0 885.0L1450.5 885.0L1402.0 885.0L1402.0 798.0ZM1816.0 798.0L1816.0 711.0L1869.5 711.0L1923.0 711.0L1923.0 718.5L1923.0 726.0L1878.8 726.2L1834.5 726.5L1834.2 756.9L1834.0 787.3L1875.0 786.8L1916.0 786.3L1916.0 793.6L1916.0 801.0L1874.8 801.2L1833.5 801.5L1833.2 835.2L1833.0 869.0L1851.2 869.0C1861.3 869.0 1882.0 869.3 1897.2 869.7L1925.0 870.3L1925.0 877.7L1925.0 885.0L1870.5 885.0L1816.0 885.0L1816.0 798.0ZM1986.7 827.2C1986.3 795.5 1986.0 756.3 1986.0 740.2L1986.0 711.0L2009.2 710.8C2053.2 710.3 2060.1 711.0 2072.8 717.2C2082.3 721.9 2088.0 727.5 2092.1 736.2C2095.4 743.3 2095.5 743.8 2095.5 756.5C2095.5 769.0 2095.4 769.7 2092.3 776.2C2086.3 788.9 2075.4 796.9 2059.1 800.7C2055.2 801.7 2052.0 802.7 2052.0 803.1C2052.0 803.5 2062.9 821.4 2076.1 842.9C2089.4 864.5 2100.1 882.3 2099.9 882.5C2099.7 882.7 2095.2 883.2 2089.9 883.5L2080.3 884.2L2057.9 846.1C2045.6 825.2 2034.8 807.2 2034.0 806.1C2032.7 804.5 2030.6 804.2 2017.8 803.6L2003.0 802.9L2003.0 844.0L2003.0 885.0L1995.2 885.0L1987.3 885.0L1986.7 827.2ZM2204.7 884.4C2204.4 883.9 2197.4 865.5 2189.0 843.5C2180.6 821.5 2165.7 782.9 2155.9 757.8C2146.1 732.6 2138.0 711.8 2138.0 711.5C2138.0 711.2 2142.4 711.0 2147.8 711.0L2157.5 711.0L2168.9 741.3C2175.2 757.9 2184.3 782.3 2189.2 795.5C2201.6 829.3 2214.2 859.4 2215.2 857.6C2216.1 856.0 2253.2 760.5 2264.8 730.0L2271.8 711.5L2281.5 711.2C2290.5 710.9 2291.2 711.1 2290.8 712.7C2290.5 713.7 2278.5 744.2 2264.1 780.5C2249.6 816.8 2234.7 854.6 2230.8 864.5C2226.9 874.4 2223.5 882.8 2223.1 883.2C2222.1 884.3 2205.3 885.4 2204.7 884.4ZM2342.0 798.0L2342.0 711.0L2350.9 711.0L2359.8 711.0L2360.1 769.8C2360.3 802.1 2360.3 841.2 2360.1 856.8L2359.8 885.0L2350.9 885.0L2342.0 885.0L2342.0 798.0ZM587.8 821.2C586.8 817.6 550.6 732.0 550.1 732.0C549.7 732.0 540.7 752.1 530.1 776.8C519.4 801.4 510.5 821.8 510.3 822.2C510.1 822.7 527.5 823.0 549.1 823.0C585.9 823.0 588.2 822.9 587.8 821.2ZM1303.0 822.6C1303.0 820.4 1265.0 732.0 1264.0 732.0C1263.5 732.0 1225.0 821.1 1225.0 822.3C1225.0 822.7 1242.5 823.0 1264.0 823.0C1285.5 823.0 1303.0 822.8 1303.0 822.6ZM2049.1 787.5C2056.5 786.9 2062.9 784.1 2068.6 778.8C2073.7 774.2 2076.1 769.5 2077.9 761.0C2080.9 747.1 2072.9 734.5 2057.3 728.8C2052.1 726.9 2049.0 726.6 2027.2 726.2L2003.0 725.8L2003.0 756.7C2003.0 773.8 2003.3 788.0 2003.7 788.3C2004.3 789.0 2038.3 788.4 2049.1 787.5Z"}]}};
+
+const ENTITIES = {
+  scapl: {
+    key:'scapl', short:'SCAPL',
+    legal:'Snapmint Credit Advisory Pvt Ltd',
+    color:'#FF6F00', rgb:'255,111,0', deep:'#E06200',
+    domain:'snapmint.com', web:'www.snapmint.com',
+    legalOnByDefault:true, twoTone:false,
+    logo:LOGOS.scapl
+  },
+  sfspl: {
+    key:'sfspl', short:'SFSPL',
+    legal:'Snapmint Financial Services Pvt Ltd',
+    color:'#45A845', rgb:'69,168,69', deep:'#2E8A2E',
+    domain:'snapmint.com', web:'www.snapmint.com',
+    legalOnByDefault:false,   // logo already reads "Financial Services"
+    twoTone:true,             // logo has black "SNAP" + green "MINT"
+    logo:LOGOS.sfspl
+  }
+};
+const DEFAULT_ADDR = "Unit No. B-101, 1st Floor, Tower B, Unitech Cyber Park, Sector 39, Gurugram 122003";
+const INK = '#111114', MIDNIGHT = '#121214', TEXT_DARK = '#16161A', TEXT_MID = '#4A4A55';
+const FONT = "Archivo, 'Helvetica Neue', Arial, sans-serif";
+
+/* Card geometry: 3.5 × 2 in at 300 units/in. Exports render at 2× (600 dpi). */
+const CW = 1050, CH = 600, BLEED = 37.5, SAFE = 37.5, EXPORT_SCALE = 2;
+
+// Build Path2D objects once
+for (const k in LOGOS) LOGOS[k].parts.forEach(p => p.path = new Path2D(p.d));
+
 const ICONS = {
   phone: new Path2D("M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"),
   mail: new Path2D("M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6"),
@@ -251,372 +405,654 @@ const ICONS = {
   pin: new Path2D("M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")
 };
 
-let logoImg = new Image();
-let logoWhiteImg = new Image();
-
-// --- STATE MANAGEMENT ---
-let recentAddrs = [];
-let currentStep = 1;
-
-// --- INITIALIZATION ---
-window.onload = () => {
-  logoImg.src = "./Snapmint_Logo PNG.png"; 
-  logoWhiteImg.src = "./Snapmint_white-logo.png"; 
-  
-  const addrs = localStorage.getItem('bclab_addrs');
-  if(addrs) recentAddrs = JSON.parse(addrs);
-  else recentAddrs = ["Unit No. B-101, 1st Floor, Tower B, Unitech Cyber Park, Sector 39, Gurugram 122003"];
-
-  document.getElementById('f-addr').value = recentAddrs[0] || '';
-  
-  updateWizardUI();
-
-  document.fonts.ready.then(() => {
-    let loaded = 0;
-    const checkLoad = () => { loaded++; if(loaded === 2) renderCard(); };
-    logoImg.onload = checkLoad;
-    logoWhiteImg.onload = checkLoad;
-    if(logoImg.complete && logoWhiteImg.complete) renderCard();
-  });
+/* ═══════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════ */
+const S = {
+  step:1, entity:'scapl',
+  layout:'classic', back:'brand', logoStyle:'two',
+  legalOn:true, legalText:{}, qr:false, marks:false, guides:false,
+  emailAuto:true
 };
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const ent = () => ENTITIES[S.entity];
 
-// --- VALIDATION LOGIC ---
-function validateStep(step) {
-  let isValid = true;
-  if (step === 1) {
-    if (!document.getElementById('f-name').value.trim()) isValid = false;
-    if (!document.getElementById('f-desig').value.trim()) isValid = false;
-  } else if (step === 2) {
-    if (!document.getElementById('f-phone').value.trim()) isValid = false;
-    if (!document.getElementById('f-email').value.trim()) isValid = false;
-    if (!document.getElementById('f-web').value.trim()) isValid = false;
-  } else if (step === 3) {
-    if (!document.getElementById('f-addr').value.trim()) isValid = false;
-  }
-  return isValid;
+/* ═══════════════════════════════════════════════════════════
+   UI BUILD
+   ═══════════════════════════════════════════════════════════ */
+function logoSVG(e, scheme){
+  const L=e.logo;
+  return `<svg viewBox="0 0 ${L.w} ${L.h}" xmlns="http://www.w3.org/2000/svg">${L.parts.map(p=>`<path fill="${partColor(e,p.role,scheme)}" fill-rule="${L.rule}" d="${p.d}"/>`).join('')}</svg>`;
+}
+function buildEntityCards(){
+  $('ent-grid').innerHTML = Object.values(ENTITIES).map(e => `
+    <button class="ent-card" data-ent="${e.key}" style="--ec:${e.color}" onclick="setEntity('${e.key}')">
+      <span class="tick">✓</span>
+      <div class="logo-box">${logoSVG(e, e.twoTone?'two':'mono')}</div>
+      <div class="legal">${e.legal}</div>
+      <div class="meta"><i class="sw"></i>${e.short} · ${e.color.toUpperCase()}</div>
+    </button>`).join('');
 }
 
-// --- WIZARD LOGIC ---
-function updateWizardUI() {
-  [1, 2, 3].forEach(i => {
-    const stepEl = document.getElementById(`step-${i}`);
-    const dotEl = document.getElementById(`dot-${i}`);
-    
-    stepEl.className = 'wiz-step';
-    if(i === currentStep) stepEl.classList.add('active');
-    else if(i < currentStep) stepEl.classList.add('prev');
-    
-    dotEl.className = 'prog-dot';
-    if(i === currentStep) dotEl.classList.add('active');
-    if(i < currentStep) dotEl.classList.add('done');
+function setEntity(key, silent){
+  S.entity = key;
+  const e = ent(), r = document.documentElement.style;
+  r.setProperty('--brand', e.color); r.setProperty('--brand-rgb', e.rgb); r.setProperty('--brand-deep', e.deep);
+  document.querySelectorAll('.ent-card').forEach(c => c.classList.toggle('sel', c.dataset.ent===key));
+  $('ent-chip-txt').textContent = e.short; $('pv-ent').textContent = e.short;
+  $('email-suffix').textContent = '@'+e.domain;
+  if(!$('f-web').value.trim() || Object.values(ENTITIES).some(x=>x.web===$('f-web').value.trim())) $('f-web').value = e.web;
+  $('logo-style-field').style.display = e.twoTone ? '' : 'none';
+  // legal line: per-entity default unless user changed it for this entity
+  const saved = store.get('bclab2_legal_'+key, null);
+  S.legalOn = saved ? saved.on : e.legalOnByDefault;
+  $('f-legal').value = saved ? saved.text : e.legal;
+  $('t-legal').checked = S.legalOn;
+  $('legal-wrap').style.display = S.legalOn ? '' : 'none';
+  $('pv-legal').textContent = e.legal;
+  // address memory is per entity
+  const addrs = getAddrs();
+  if(!$('f-addr').value.trim() || !silent) $('f-addr').value = $('f-addr').value.trim() && silent ? $('f-addr').value : (addrs[0]||DEFAULT_ADDR);
+  renderPills();
+  scheduleRender();
+}
+
+function bindSegs(){
+  document.querySelectorAll('.seg').forEach(seg => {
+    const key = seg.dataset.key;
+    seg.querySelectorAll('button').forEach(b => {
+      b.onclick = () => { S[key]=b.dataset.v; syncSegs(); scheduleRender(); saveDraft(); };
+    });
   });
-
-  const prevBtn = document.getElementById('btn-prev');
-  const nextBtn = document.getElementById('btn-next');
-  const finBtn = document.getElementById('btn-finish');
-
-  prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
-  
-  if (currentStep === 3) {
-    nextBtn.style.display = 'none';
-    finBtn.style.display = 'flex';
-    renderMemoryPills();
-  } else {
-    nextBtn.style.display = 'flex';
-    finBtn.style.display = 'none';
-  }
+}
+function syncSegs(){
+  document.querySelectorAll('.seg').forEach(seg => {
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[seg.dataset.key]===b.dataset.v));
+  });
 }
 
-function nextStep() { 
-  if (!validateStep(currentStep)) {
-    toast("Please fill out all required fields to continue.", "error");
-    return;
-  }
-  if(currentStep < 3) { 
-    currentStep++; 
-    updateWizardUI(); 
-  } 
+/* Address memory (per entity) */
+function getAddrs(){ return store.get('bclab2_addrs_'+S.entity, [DEFAULT_ADDR]); }
+function rememberAddr(a){
+  a=a.trim(); if(!a) return;
+  let list = getAddrs().filter(x=>x!==a); list.unshift(a); store.set('bclab2_addrs_'+S.entity, list.slice(0,6));
+}
+function renderPills(){
+  const list = getAddrs();
+  $('recent-addresses').innerHTML = list.map((a,i)=>`<div class="pill" title="${esc(a)}" onclick="useAddr(${i})">📍 ${esc(a.length>34?a.slice(0,34)+'…':a)}<span class="x" onclick="event.stopPropagation();forgetAddr(${i})">×</span></div>`).join('');
+}
+function useAddr(i){ $('f-addr').value = getAddrs()[i]; scheduleRender(); saveDraft(); }
+function forgetAddr(i){ const l=getAddrs(); l.splice(i,1); store.set('bclab2_addrs_'+S.entity, l.length?l:[DEFAULT_ADDR]); renderPills(); }
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ═══════════════════════════════════════════════════════════
+   WIZARD
+   ═══════════════════════════════════════════════════════════ */
+const REQUIRED = {1:[],2:['f-name','f-desig'],3:['f-phone','f-email','f-web','f-addr'],4:[]};
+function validateStep(n, mark=true){
+  let ok=true;
+  REQUIRED[n].forEach(id => { const el=$(id); const bad=!el.value.trim(); if(bad) ok=false; if(mark) el.classList.toggle('bad', bad); });
+  return ok;
+}
+function updateWizardUI(){
+  [1,2,3,4].forEach(i=>{
+    const st=$('step-'+i); st.className='wiz-step'+(i===S.step?' active':i<S.step?' prev':'');
+  });
+  document.querySelectorAll('.prog-dot').forEach(d=>{ const i=+d.dataset.step; d.className='prog-dot'+(i===S.step?' active':'')+(i<S.step?' done':''); });
+  document.querySelectorAll('.prog-lbls span').forEach((s,i)=>s.classList.toggle('on', i+1===S.step));
+  $('btn-prev').style.visibility = S.step===1?'hidden':'visible';
+  $('btn-next').style.display = S.step===4?'none':'flex';
+  $('btn-finish').style.display = S.step===4?'flex':'none';
+  const first = $('step-'+S.step).querySelector('input.ctrl,textarea.ctrl');
+  if(first && S.step>1 && S.step<4 && window.innerWidth>900) setTimeout(()=>first.focus(),250);
+}
+function nextStep(){
+  if(!validateStep(S.step)){ toast('Fill in the required fields to continue.','error'); return; }
+  if(S.step<4){ S.step++; updateWizardUI(); }
+}
+function prevStep(){ if(S.step>1){ S.step--; updateWizardUI(); } }
+function goStep(n){
+  for(let i=1;i<n;i++) if(!validateStep(i,false)){ S.step=i; updateWizardUI(); validateStep(i); return; }
+  S.step=n; updateWizardUI();
 }
 
-function prevStep() { 
-  if(currentStep > 1) { 
-    currentStep--; 
-    updateWizardUI(); 
-  } 
+/* ═══════════════════════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════════════════════ */
+function formatPhoneStr(v){
+  v = String(v||'').trim(); if(!v) return '';
+  let d = v.replace(/[^\d+]/g,'');
+  if(/^\d{10}$/.test(d)) d = '+91'+d;
+  if(/^91\d{10}$/.test(d)) d = '+'+d;
+  if(/^0\d{10}$/.test(d)) d = '+91'+d.slice(1);
+  const m = d.match(/^\+91(\d{10})$/);
+  if(m) return `+91 ${m[1].slice(0,5)} ${m[1].slice(5)}`;
+  return v;
 }
-
-function handleStateChange() {
-  // Auto-generate email structure if empty on step 1 -> 2 transition
-  if (currentStep === 1) {
-    const name = document.getElementById('f-name').value.trim().toLowerCase();
-    const emailField = document.getElementById('f-email');
-    if (emailField.value === '' || emailField.dataset.autogen === 'true') {
-      const parts = name.split(/\s+/);
-      if (parts.length >= 2) emailField.value = `${parts[0]}.${parts[parts.length-1]}`;
-      else if (parts.length === 1) emailField.value = parts[0];
-      emailField.dataset.autogen = 'true';
-    }
-  } else {
-    document.getElementById('f-email').dataset.autogen = 'false';
-  }
-  
-  renderCard();
+function emailFull(prefix, e){
+  prefix = String(prefix||'').trim();
+  if(!prefix) return '';
+  return prefix.includes('@') ? prefix : `${prefix}@${e.domain}`;
 }
-
-function renderMemoryPills() {
-  const container = document.getElementById('recent-addresses');
-  container.innerHTML = recentAddrs.map(a => `
-    <div class="pill" onclick="document.getElementById('f-addr').value = \`${a}\`; renderCard();">
-      📍 ${a.substring(0, 25)}...
-    </div>
-  `).join('');
+function emailFromName(name){
+  const parts = String(name||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z\s.-]/g,'').split(/\s+/).filter(Boolean);
+  if(!parts.length) return '';
+  return parts.length>1 ? `${parts[0]}.${parts[parts.length-1]}` : parts[0];
 }
-
-// --- UTILS ---
-function toast(msg, type='success') {
-  const wrap = document.getElementById('toasts');
-  const el = document.createElement('div');
-  el.className = `toast ${type}`;
-  el.innerHTML = `<span>${type==='success'?'✓':'✕'}</span> ${msg}`;
-  wrap.appendChild(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-  setTimeout(() => {
-    el.classList.remove('show');
-    setTimeout(() => el.remove(), 300);
-  }, 3000);
-}
-
-function formatPhone() {
-  const input = document.getElementById('f-phone');
-  let val = input.value.replace(/[^\d+]/g, ''); 
-  if (val.length === 10 && !val.startsWith('+')) val = '+91' + val;
-  if (val.startsWith('+91') && val.length > 3) {
-    const core = val.slice(3);
-    if (core.length > 5) val = `+91 ${core.slice(0,5)} ${core.slice(5, 10)}`;
-    else val = `+91 ${core}`;
-  }
-  input.value = val;
-}
-
-// --- CANVAS RENDERING (FIXED FONTS) ---
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = text.split(/[ \n]/);
-  let line = '';
-  let currentY = y;
-  for(let n = 0; n < words.length; n++) {
-    const testLine = line + words[n] + ' ';
-    const testWidth = ctx.measureText(testLine).width;
-    if (testWidth > maxWidth && n > 0) {
-      ctx.fillText(line, x, currentY);
-      line = words[n] + ' ';
-      currentY += lineHeight;
-    } else line = testLine;
-  }
-  ctx.fillText(line, x, currentY);
-  return currentY + lineHeight; 
-}
-
-function drawIcon(ctx, path, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(1.2, 1.2); 
-  ctx.strokeStyle = BRAND_COLOR;
-  ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.stroke(path);
-  ctx.restore();
-}
-
-function drawCard(canvasId, isFront, dataOverride = null) {
-  const canvas = document.getElementById(canvasId);
-  const ctx = canvas.getContext('2d');
-  
-  const d_back = dataOverride ? dataOverride.back : document.getElementById('f-back').value;
-  const d_name = dataOverride ? dataOverride.name : document.getElementById('f-name').value;
-  const d_desig = dataOverride ? dataOverride.desig : document.getElementById('f-desig').value;
-  const d_phone = dataOverride ? dataOverride.phone : document.getElementById('f-phone').value;
-  const d_emailPre = dataOverride ? dataOverride.email : document.getElementById('f-email').value.trim();
-  const d_email = d_emailPre ? `${d_emailPre}@snapmint.com` : "";
-  const d_web = dataOverride ? dataOverride.web : document.getElementById('f-web').value;
-  const d_addr = dataOverride ? dataOverride.addr : document.getElementById('f-addr').value;
-
-  ctx.fillStyle = isFront ? "#FFFFFF" : (d_back === 'dark' ? BRAND_COLOR : "#FFFFFF");
-  ctx.fillRect(0, 0, 1050, 600);
-
-  if (!isFront) {
-    const centerLogo = d_back === 'dark' ? logoWhiteImg : logoImg;
-    const lw = 500; 
-    const lh = centerLogo.height * (lw / centerLogo.width);
-    ctx.drawImage(centerLogo, (1050 - lw)/2, (600 - lh)/2, lw, lh);
-    return canvas.toDataURL('image/png', 1.0);
-  }
-  
-  // Header Logo
-  ctx.font = "400 18px Inter";
-  const tagline = "Snapmint Financial Services Pvt Ltd";
-  const tagWidth = ctx.measureText(tagline).width;
-  
-  const lw = tagWidth;
-  const lh = logoImg.height * (lw / logoImg.width);
-  const startX = 1050 - 60 - lw;
-  const centerX = startX + (lw / 2);
-
-  ctx.drawImage(logoImg, startX, 70, lw, lh);
-  ctx.fillStyle = "#3A3A40";
-  ctx.textBaseline = "top";
-  ctx.textAlign = "center"; 
-  ctx.fillText(tagline, centerX, 70 + lh + 14);
-
-  // Center Divider
-  ctx.beginPath();
-  ctx.moveTo(560, 210);
-  ctx.lineTo(560, 480);
-  ctx.strokeStyle = "#D1D1D6";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // Left Content (Fixed Sizes)
-  ctx.textAlign = "left";
-  ctx.font = "800 68px Inter";
-  ctx.fillStyle = BRAND_COLOR;
-  let nextY = wrapText(ctx, d_name, 80, 230, 440, 75);
-
-  ctx.font = "600 30px Inter";
-  ctx.fillStyle = "#3A3A40";
-  wrapText(ctx, d_desig, 80, nextY + 10, 440, 40);
-
-  // Right Details
-  let currentInfoY = 220;
-  const iconX = 600;
-  const textX = 645;
-  const spacing = 55;
-
-  ctx.font = "600 22px Inter";
-  if(d_phone) { drawIcon(ctx, ICONS.phone, iconX, currentInfoY); ctx.fillStyle = "#000000"; ctx.fillText(d_phone, textX, currentInfoY + 2); currentInfoY += spacing; }
-  if(d_email) { drawIcon(ctx, ICONS.mail, iconX, currentInfoY); ctx.fillStyle = "#000000"; ctx.fillText(d_email, textX, currentInfoY + 2); currentInfoY += spacing; }
-  if(d_web) { drawIcon(ctx, ICONS.globe, iconX, currentInfoY); ctx.fillStyle = "#000000"; ctx.fillText(d_web, textX, currentInfoY + 2); currentInfoY += spacing; }
-  if(d_addr) { drawIcon(ctx, ICONS.pin, iconX, currentInfoY); ctx.fillStyle = "#000000"; ctx.font = "500 20px Inter"; wrapText(ctx, d_addr, textX, currentInfoY + 2, 350, 28); }
-
-  return canvas.toDataURL('image/png', 1.0);
-}
-
-function renderCard() {
-  drawCard('preview-front', true);
-  drawCard('preview-back', false);
-}
-
-// --- PDF GENERATION ---
-async function downloadFinalPDF() {
-  if (!validateStep(3)) {
-    toast("Please provide an office address.", "error");
-    return;
-  }
-
-  // Save Address Memory before downloading
-  const addr = document.getElementById('f-addr').value.trim();
-  if (addr && !recentAddrs.includes(addr)) {
-    recentAddrs.unshift(addr);
-    if(recentAddrs.length > 5) recentAddrs.pop(); 
-    localStorage.setItem('bclab_addrs', JSON.stringify(recentAddrs));
-  }
-
-  const btn = document.getElementById('btn-finish');
-  const ogText = btn.innerHTML;
-  btn.textContent = "⚙ Generating...";
-  btn.disabled = true;
-
-  await new Promise(r => setTimeout(r, 50));
-
-  try {
-    const { jsPDF } = window.jspdf;
-    const frontData = drawCard('renderCanvas', true);
-    const backData = drawCard('renderCanvas', false);
-    const pdf = new jsPDF({ orientation: 'landscape', unit: 'in', format: [3.5, 2] });
-    pdf.addImage(frontData, 'PNG', 0, 0, 3.5, 2);
-    pdf.addPage();
-    pdf.addImage(backData, 'PNG', 0, 0, 3.5, 2);
-    const nameStr = document.getElementById('f-name').value.replace(/\s+/g, '_') || 'Employee';
-    pdf.save(`Snapmint_BC_${nameStr}.pdf`);
-    toast("High-Res PDF Downloaded!");
-  } catch(e) {
-    toast("Error generating PDF", "error");
-  }
-
-  btn.innerHTML = ogText;
-  btn.disabled = false;
-}
-
-function processCSV(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    const text = e.target.result;
-    const rows = text.split('\n').map(r => r.split(','));
-    const headers = rows.shift().map(h => h.trim().toLowerCase());
-    
-    const nameIdx = headers.findIndex(h => h.includes('name'));
-    const desigIdx = headers.findIndex(h => h.includes('designation') || h.includes('title'));
-    const phoneIdx = headers.findIndex(h => h.includes('phone') || h.includes('mobile'));
-    const emailIdx = headers.findIndex(h => h.includes('email'));
-
-    if (nameIdx === -1) return alert("CSV must have a 'Name' column.");
-
-    toast(`Generating ZIP from CSV...`, "info");
-    const zip = new JSZip();
-    const { jsPDF } = window.jspdf;
-    let count = 0;
-
-    for (let row of rows) {
-      if (row.length < 2 || !row[nameIdx]) continue;
-      
-      let ePre = "";
-      if (emailIdx !== -1 && row[emailIdx]) {
-        ePre = row[emailIdx].trim().split('@')[0];
-      } else {
-        const parts = row[nameIdx].trim().toLowerCase().split(/\s+/);
-        if (parts.length >= 2) ePre = `${parts[0]}.${parts[parts.length-1]}`;
-        else if (parts.length === 1) ePre = parts[0];
-      }
-
-      const simData = {
-        name: row[nameIdx].trim(),
-        desig: desigIdx !== -1 && row[desigIdx] ? row[desigIdx].trim() : "",
-        phone: phoneIdx !== -1 && row[phoneIdx] ? row[phoneIdx].trim() : "",
-        email: ePre,
-        web: "www.snapmint.com",
-        addr: recentAddrs[0] || "",
-        back: "dark"
-      };
-
-      const frontData = drawCard('renderCanvas', true, simData);
-      const backData = drawCard('renderCanvas', false, simData);
-      
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'in', format: [3.5, 2] });
-      pdf.addImage(frontData, 'PNG', 0, 0, 3.5, 2);
-      pdf.addPage();
-      pdf.addImage(backData, 'PNG', 0, 0, 3.5, 2);
-      
-      const pdfBlob = pdf.output('blob');
-      const safeName = simData.name.replace(/[^a-z0-9]/gi, '_');
-      zip.file(`Snapmint_BC_${safeName}.pdf`, pdfBlob);
-      count++;
-    }
-
-    if (count > 0) {
-      const content = await zip.generateAsync({type:"blob"});
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(content);
-      a.download = `Snapmint_BC_Batch_${Date.now()}.zip`;
-      a.click();
-      toast(`✅ Successfully zipped ${count} business cards!`);
-    }
-    event.target.value = '';
+function currentData(){
+  const e = ent();
+  return {
+    e,
+    name:$('f-name').value.trim(),
+    desig:$('f-desig').value.trim(),
+    phone:formatPhoneStr($('f-phone').value),
+    phone2:formatPhoneStr($('f-phone2').value),
+    email:emailFull($('f-email').value, e),
+    web:$('f-web').value.trim(),
+    addr:$('f-addr').value.trim(),
+    legal: S.legalOn ? $('f-legal').value.trim() : '',
+    layout:S.layout, back:S.back, logoStyle:e.twoTone?S.logoStyle:'mono', qr:S.qr
   };
-  reader.readAsText(file);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   DRAWING PRIMITIVES
+   ═══════════════════════════════════════════════════════════ */
+// scheme: 'two' (ink+brand), 'mono' (all brand), 'white' (all white), 'night' (ink→white, brand stays)
+function partColor(e, role, scheme){
+  if(scheme==='white') return '#FFFFFF';
+  if(role==='primary') return e.color;
+  if(scheme==='two') return INK;
+  if(scheme==='night') return '#FFFFFF';
+  return e.color;
+}
+function drawLogo(ctx, e, x, y, w, scheme){
+  const L=e.logo, s=w/L.w;
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  for(const p of L.parts){ ctx.fillStyle=partColor(e,p.role,scheme); ctx.fill(p.path, L.rule); }
+  ctx.restore();
+  return L.h*s;
+}
+function setFont(ctx, weight, size){ ctx.font = `${weight} ${size}px ${FONT}`; }
+
+function wrapLines(ctx, text, maxW){
+  const out=[];
+  String(text).split(/\n/).forEach(par=>{
+    const words = par.split(/\s+/).filter(Boolean); let line='';
+    words.forEach(w=>{
+      const test = line ? line+' '+w : w;
+      if(ctx.measureText(test).width > maxW && line){ out.push(line); line=w; }
+      else line=test;
+    });
+    if(line) out.push(line);
+  });
+  return out.length?out:[''];
+}
+// Shrinks text until it fits maxLines; ellipsizes if it still doesn't.
+function fitBlock(ctx, text, weight, size, min, maxW, maxLines, lh){
+  for(let s=size; s>=min; s-=1){
+    setFont(ctx,weight,s);
+    const lines=wrapLines(ctx,text,maxW);
+    if(lines.length<=maxLines && lines.every(l=>ctx.measureText(l).width<=maxW))
+      return {lines,size:s,lh:s*lh,shrunk:s<size,cut:false};
+  }
+  setFont(ctx,weight,min);
+  let lines=wrapLines(ctx,text,maxW).slice(0,maxLines), cut=true;
+  lines = lines.map(l=>{ if(ctx.measureText(l).width<=maxW) return l; while(l.length>1 && ctx.measureText(l+'…').width>maxW) l=l.slice(0,-1); return l+'…'; });
+  let last=lines[lines.length-1];
+  while(last.length>1 && ctx.measureText(last+'…').width>maxW) last=last.slice(0,-1);
+  if(!last.endsWith('…')) lines[lines.length-1]=last.replace(/[\s,.;:-]+$/,'')+'…';
+  return {lines,size:min,lh:min*lh,shrunk:true,cut};
+}
+function fitLine(ctx, text, weight, size, min, maxW){
+  for(let s=size;s>=min;s-=0.5){ setFont(ctx,weight,s); if(ctx.measureText(text).width<=maxW) return {size:s,shrunk:s<size}; }
+  setFont(ctx,weight,min); return {size:min,shrunk:true,over:true};
+}
+function drawIcon(ctx, path, x, y, color, size=26){
+  ctx.save(); ctx.translate(x,y); const k=size/24; ctx.scale(k,k);
+  ctx.strokeStyle=color; ctx.lineWidth=2.1; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(path); ctx.restore();
+}
+function fillBg(ctx, color, B){ ctx.fillStyle=color; ctx.fillRect(-B,-B,CW+2*B,CH+2*B); }
+
+/* ═══════════════════════════════════════════════════════════
+   CONTACT LIST (shared)
+   ═══════════════════════════════════════════════════════════ */
+function contactItems(d){
+  const it=[];
+  if(d.phone) it.push({icon:'phone',text:d.phone});
+  if(d.phone2) it.push({icon:null,text:d.phone2});
+  if(d.email) it.push({icon:'mail',text:d.email});
+  if(d.web) it.push({icon:'globe',text:d.web});
+  if(d.addr) it.push({icon:'pin',text:d.addr,multi:true});
+  return it;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FRONT
+   ═══════════════════════════════════════════════════════════ */
+function drawFront(ctx, d, B){
+  const e=d.e, warns=[];
+  fillBg(ctx,'#FFFFFF',B);
+  const scheme = d.logoStyle==='two' ? 'two' : 'mono';
+  if(d.layout==='stacked') frontStacked(ctx,d,B,scheme,warns);
+  else frontClassic(ctx,d,B,scheme,warns);
+  return warns;
+}
+
+function headerLogo(ctx, d, scheme, align){
+  // Returns bottom y of the logo block
+  const e=d.e, R=CW-62, top=62;
+  let lw = e.key==='sfspl' ? 250 : 290;
+  let legalW=0;
+  if(d.legal){ setFont(ctx,500,17); legalW = ctx.measureText(d.legal).width; if(e.key==='scapl') lw=Math.max(250,Math.min(330,legalW)); }
+  const lh = e.logo.h*(lw/e.logo.w);
+  const x = align==='right' ? R-lw : 70;
+  drawLogo(ctx,e,x,top,lw,scheme);
+  let bottom = top+lh;
+  if(d.legal){
+    setFont(ctx,500,17); ctx.fillStyle=TEXT_MID; ctx.textBaseline='top';
+    if(align==='right'){
+      const cx = x+lw/2; const w=legalW;
+      if(cx+w/2>R){ ctx.textAlign='right'; ctx.fillText(d.legal,R,bottom+14); }
+      else { ctx.textAlign='center'; ctx.fillText(d.legal,cx,bottom+14); }
+    } else { ctx.textAlign='left'; ctx.fillText(d.legal,x,bottom+14); }
+    bottom += 14+20;
+  }
+  return bottom;
+}
+
+function frontClassic(ctx,d,B,scheme,warns){
+  const e=d.e;
+  const logoBottom = headerLogo(ctx,d,scheme,'right');
+  const zoneTop = Math.max(210, logoBottom+30), zoneBot = 500;
+
+  // Divider
+  ctx.beginPath(); ctx.moveTo(560,zoneTop+6); ctx.lineTo(560,zoneBot-6);
+  ctx.strokeStyle='#E3E3E9'; ctx.lineWidth=3; ctx.stroke();
+
+  // Left: name + designation, vertically centred in zone
+  let nm = fitBlock(ctx, d.name||' ', 800, 64, 44, 440, 2, 1.04);
+  if(nm.cut) nm = fitBlock(ctx, d.name||' ', 800, 44, 32, 440, 3, 1.06);
+  const ds = fitBlock(ctx, d.desig||' ', 600, 27, 19, 440, 3, 1.3);
+  if(nm.cut) warns.push('Name is too long to fit — it has been shortened with “…”.');
+  else if(nm.size<52) warns.push('Long name — text size reduced to fit.');
+  if(ds.cut) warns.push('Designation is too long — shorten it or add a line break.');
+  const blockH = 24 + nm.lines.length*nm.lh + 12 + ds.lines.length*ds.lh;
+  let y = zoneTop + Math.max(0,((zoneBot-zoneTop)-blockH)/2);
+  ctx.fillStyle=e.color; roundRect(ctx,80,y,44,6,3); ctx.fill();
+  y += 24;
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  setFont(ctx,800,nm.size); ctx.fillStyle=e.color;
+  nm.lines.forEach(l=>{ ctx.fillText(l,78,y); y+=nm.lh; });
+  y += 12;
+  setFont(ctx,600,ds.size); ctx.fillStyle=TEXT_MID;
+  ds.lines.forEach(l=>{ ctx.fillText(l,80,y); y+=ds.lh; });
+
+  // Right: contact rows, vertically centred in zone
+  const items=contactItems(d), iconX=600, textX=644, maxW=CW-62-textX;
+  const rows = items.map(it=>{
+    if(it.multi){ const b=fitBlock(ctx,it.text,500,20,15,maxW,3,1.35); if(b.cut) warns.push('Address is long — it was shortened to 3 lines.'); return {...it,block:b,h:Math.max(30,b.lines.length*b.lh)}; }
+    const f=fitLine(ctx,it.text,600,23,15,maxW); if(f.over) warns.push(`“${it.text}” is too wide for the card.`); return {...it,size:f.size,h:30};
+  });
+  const gap=20, total=rows.reduce((s,r)=>s+r.h,0)+gap*(rows.length-1);
+  let ry = zoneTop + Math.max(0,((zoneBot-zoneTop)-total)/2);
+  rows.forEach(r=>{
+    if(r.icon) drawIcon(ctx,ICONS[r.icon],iconX,ry+2,e.color);
+    ctx.textBaseline='top'; ctx.textAlign='left'; ctx.fillStyle=TEXT_DARK;
+    if(r.block){ setFont(ctx,500,r.block.size); let yy=ry+3; r.block.lines.forEach(l=>{ctx.fillText(l,textX,yy); yy+=r.block.lh;}); }
+    else { setFont(ctx,600,r.size); ctx.fillText(r.text,textX,ry+3+(23-r.size)/2); }
+    ry += r.h+gap;
+  });
+}
+
+function frontStacked(ctx,d,B,scheme,warns){
+  const e=d.e;
+  // Brand band on the right edge (runs into bleed)
+  ctx.fillStyle=e.color; ctx.fillRect(CW-30,-B,30+B,CH+2*B);
+  const logoBottom = headerLogo(ctx,d,scheme,'left');
+
+  // Contacts: two-column grid at the bottom
+  const items=contactItems(d);
+  const colX=[70,520], colW=[410,450], iconSz=22, txtOff=36;
+  const left=items.filter(i=>i.icon==='phone'||i.icon===null||i.icon==='mail');
+  const right=items.filter(i=>i.icon==='globe'||i.icon==='pin');
+  const measureCol=(list,ci)=>list.map(it=>{
+    const mw=colW[ci]-txtOff;
+    if(it.multi){ const b=fitBlock(ctx,it.text,500,18,14,mw,2,1.32); if(b.cut) warns.push('Address is long — it was shortened to 2 lines in Stacked layout.'); return {...it,block:b,h:b.lines.length*b.lh}; }
+    const f=fitLine(ctx,it.text,600,21,14,mw); if(f.over) warns.push(`“${it.text}” is too wide for the card.`); return {...it,size:f.size,h:26};
+  });
+  const L=measureCol(left,0), Rr=measureCol(right,1), g=14;
+  const colH=list=>list.reduce((s,r)=>s+r.h,0)+g*Math.max(0,list.length-1);
+  const gridH=Math.max(colH(L),colH(Rr));
+  const gridTop = CH-62-gridH;
+  const ruleY = gridTop-26;
+  ctx.fillStyle='#E7E7EC'; ctx.fillRect(70,ruleY,CW-30-70-50,2);
+  ctx.fillStyle=e.color; ctx.fillRect(70,ruleY-1,60,4);
+  const drawCol=(list,x)=>{ let y=gridTop; list.forEach(r=>{
+    if(r.icon) drawIcon(ctx,ICONS[r.icon],x,y+1,e.color,iconSz);
+    ctx.textBaseline='top'; ctx.textAlign='left'; ctx.fillStyle=TEXT_DARK;
+    if(r.block){ setFont(ctx,500,r.block.size); let yy=y+2; r.block.lines.forEach(l=>{ctx.fillText(l,x+txtOff,yy); yy+=r.block.lh;}); }
+    else { setFont(ctx,600,r.size); ctx.fillText(r.text,x+txtOff,y+2+(21-r.size)/2); }
+    y+=r.h+g; }); };
+  drawCol(L,colX[0]); drawCol(Rr,colX[1]);
+
+  // Name + designation in the space between logo and rule
+  const nm=fitBlock(ctx,d.name||' ',800,60,38,860,1,1.05);
+  let nm2=nm; if(nm.cut||nm.size<46){ nm2=fitBlock(ctx,d.name||' ',800,52,34,860,2,1.05); }
+  const ds=fitBlock(ctx,d.desig||' ',600,25,18,860,2,1.3);
+  if(nm2.cut) warns.push('Name is too long to fit — it has been shortened with “…”.');
+  if(ds.cut) warns.push('Designation is too long — shorten it or add a line break.');
+  const blockH = nm2.lines.length*nm2.lh + 8 + ds.lines.length*ds.lh;
+  const avTop=logoBottom+26, avBot=ruleY-26;
+  if(blockH > avBot-avTop) warns.push('Content is tight in Stacked layout — try Classic split.');
+  let y = avTop + Math.max(0,(avBot-avTop-blockH)/2);
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  setFont(ctx,800,nm2.size); ctx.fillStyle=e.color; nm2.lines.forEach(l=>{ctx.fillText(l,68,y); y+=nm2.lh;});
+  y+=8; setFont(ctx,600,ds.size); ctx.fillStyle=TEXT_MID; ds.lines.forEach(l=>{ctx.fillText(l,70,y); y+=ds.lh;});
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BACK
+   ═══════════════════════════════════════════════════════════ */
+function drawBack(ctx, d, B){
+  const e=d.e, warns=[];
+  const bg = d.back==='brand' ? e.color : d.back==='midnight' ? MIDNIGHT : '#FFFFFF';
+  fillBg(ctx,bg,B);
+  const scheme = d.back==='brand' ? 'white' : d.back==='midnight' ? (e.twoTone?'night':'mono') : (d.logoStyle==='two'?'two':'mono');
+
+  if(!d.qr){
+    const lw = e.key==='sfspl' ? 500 : 560;
+    const lh = e.logo.h*(lw/e.logo.w);
+    drawLogo(ctx,e,(CW-lw)/2,(CH-lh)/2,lw,scheme);
+    return warns;
+  }
+  // Logo left, QR right
+  const lw = e.key==='sfspl' ? 420 : 470, lh=e.logo.h*(lw/e.logo.w);
+  drawLogo(ctx,e,85,(CH-lh)/2,lw,scheme);
+  const qs=236, qx=CW-85-qs, qy=(CH-qs)/2-18;
+  const line = d.back==='white' ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.22)';
+  ctx.fillStyle=line; ctx.fillRect(qx-62,150,2,CH-300);
+  ctx.fillStyle='#FFFFFF'; roundRect(ctx,qx,qy,qs,qs,18); ctx.fill();
+  if(d.back==='white'){ ctx.strokeStyle='rgba(0,0,0,.10)'; ctx.lineWidth=2; roundRect(ctx,qx,qy,qs,qs,18); ctx.stroke(); }
+  const ok = drawQR(ctx, vcard(d), qx+16, qy+16, qs-32, INK);
+  if(!ok) warns.push('QR code library failed to load — check your internet connection.');
+  setFont(ctx,600,20); ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle = d.back==='white' ? TEXT_MID : 'rgba(255,255,255,.88)';
+  ctx.fillText('Scan to save contact', qx+qs/2, qy+qs+16);
+  return warns;
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function vcard(d){
+  const ve = s => String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,' ').replace(/([,;])/g,'\\$1');
+  const parts=d.name.split(/\s+/).filter(Boolean); const last=parts.length>1?parts.pop():''; const first=parts.join(' ');
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${ve(last)};${ve(first)};;;`,`FN:${ve(d.name)}`,`ORG:${ve(d.e.legal)}`];
+  if(d.desig) L.push(`TITLE:${ve(d.desig.replace(/\n/g,' '))}`);
+  if(d.phone) L.push(`TEL;TYPE=CELL:${d.phone.replace(/\s/g,'')}`);
+  if(d.phone2) L.push(`TEL;TYPE=WORK:${d.phone2.replace(/\s/g,'')}`);
+  if(d.email) L.push(`EMAIL;TYPE=WORK:${d.email}`);
+  if(d.web) L.push(`URL:${/^https?:/i.test(d.web)?d.web:'https://'+d.web}`);
+  L.push('END:VCARD');
+  return L.join('\r\n');
+}
+function drawQR(ctx, text, x, y, size, color){
+  if(typeof qrcode==='undefined') return false;
+  try{
+    if(qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr=qrcode(0,'M'); qr.addData(text); qr.make();
+    const n=qr.getModuleCount(), m=size/n;
+    ctx.fillStyle=color;
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) ctx.fillRect(x+c*m, y+r*m, m+0.35, m+0.35);
+    return true;
+  }catch(err){ console.error(err); return false; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════════════════ */
+function renderSide(canvas, d, side, {scale=EXPORT_SCALE, bleed=false, guides=false}={}){
+  const B = bleed?BLEED:0;
+  canvas.width=Math.round((CW+2*B)*scale); canvas.height=Math.round((CH+2*B)*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,B*scale,B*scale);
+  ctx.imageSmoothingQuality='high';
+  const w = side==='front' ? drawFront(ctx,d,B) : drawBack(ctx,d,B);
+  if(guides){
+    ctx.save(); ctx.setLineDash([8,6]); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(0,140,255,.75)';
+    ctx.strokeRect(SAFE,SAFE,CW-2*SAFE,CH-2*SAFE); ctx.restore();
+  }
+  return w;
+}
+let rq=null;
+function scheduleRender(){ if(rq) return; rq=requestAnimationFrame(()=>{ rq=null; render(); }); }
+function render(){
+  const d=currentData();
+  const w1=renderSide($('preview-front'),d,'front',{scale:2,guides:S.guides});
+  const w2=renderSide($('preview-back'),d,'back',{scale:2,guides:S.guides});
+  const all=[...new Set([...w1,...w2])];
+  $('warns').innerHTML = all.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EXPORT
+   ═══════════════════════════════════════════════════════════ */
+const off = document.createElement('canvas');
+function sideImage(d, side, bleed){ renderSide(off,d,side,{scale:EXPORT_SCALE,bleed}); return off.toDataURL('image/png'); }
+
+function addCardPages(pdf, d, marks, first){
+  ['front','back'].forEach((side,i)=>{
+    if(!(first && i===0)) pdf.addPage();
+    if(!marks){ pdf.addImage(sideImage(d,side,false),'PNG',0,0,3.5,2,undefined,'FAST'); return; }
+    // page = trim 3.5×2 + 0.125 bleed + 0.25 slug each side
+    const slug=0.25, bl=0.125, tx=slug+bl, ty=slug+bl;
+    pdf.addImage(sideImage(d,side,true),'PNG',slug,slug,3.5+2*bl,2+2*bl,undefined,'FAST');
+    pdf.setDrawColor(0); pdf.setLineWidth(0.004);
+    const X=[tx,tx+3.5], Y=[ty,ty+2], W=3.5+2*tx, H=2+2*ty, L=0.2;
+    X.forEach(x=>{ pdf.line(x,0.02,x,0.02+L); pdf.line(x,H-0.02-L,x,H-0.02); });
+    Y.forEach(y=>{ pdf.line(0.02,y,0.02+L,y); pdf.line(W-0.02-L,y,W-0.02,y); });
+    pdf.setFontSize(5); pdf.setTextColor(120);
+    pdf.text(`${d.e.short} · ${d.name} · ${side.toUpperCase()} · 3.5×2in + 0.125in bleed`, tx, H-0.06);
+  });
+}
+function newPdf(marks){
+  const { jsPDF } = window.jspdf;
+  const f = marks ? [3.5+0.75, 2+0.75] : [3.5,2];
+  return new jsPDF({orientation:'landscape',unit:'in',format:f,compress:true});
+}
+const safeName = s => (s||'Employee').trim().replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'');
+
+async function downloadPDF(){
+  for(const n of [2,3]) if(!validateStep(n)){ goStep(n); toast('A few required fields are empty.','error'); return; }
+  if(!window.jspdf){ toast('PDF library failed to load — check your connection.','error'); return; }
+  const btn=$('btn-finish'), og=btn.innerHTML; btn.textContent='⚙ Generating…'; btn.disabled=true;
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const d=currentData();
+    rememberAddr(d.addr); renderPills();
+    const pdf=newPdf(S.marks); addCardPages(pdf,d,S.marks,true);
+    pdf.save(`${d.e.short}_BC_${safeName(d.name)}${S.marks?'_print':''}.pdf`);
+    toast('Print PDF downloaded');
+  }catch(e){ console.error(e); toast('Could not generate the PDF.','error'); }
+  btn.innerHTML=og; btn.disabled=false;
+}
+async function downloadPNGs(){
+  if(!validateStep(2,false)||!validateStep(3,false)){ toast('Fill in identity and contact first.','error'); return; }
+  const d=currentData();
+  if(!window.JSZip){ ['front','back'].forEach(s=>dl(sideImage(d,s,false),`${d.e.short}_BC_${safeName(d.name)}_${s}.png`)); return; }
+  const zip=new JSZip();
+  ['front','back'].forEach(s=>zip.file(`${d.e.short}_BC_${safeName(d.name)}_${s}.png`, sideImage(d,s,false).split(',')[1], {base64:true}));
+  dl(URL.createObjectURL(await zip.generateAsync({type:'blob'})), `${d.e.short}_BC_${safeName(d.name)}_PNG.zip`);
+  toast('PNG files downloaded');
+}
+function dl(href,name){ const a=document.createElement('a'); a.href=href; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+async function copyVCard(){
+  const d=currentData();
+  try{ await navigator.clipboard.writeText(vcard(d)); toast('vCard copied'); }
+  catch(e){ dl('data:text/vcard;charset=utf-8,'+encodeURIComponent(vcard(d)), `${safeName(d.name)}.vcf`); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BATCH CSV
+   ═══════════════════════════════════════════════════════════ */
+function parseCSV(text){
+  text=text.replace(/^﻿/,''); const rows=[]; let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+function resolveEntity(v){
+  v=String(v||'').toLowerCase();
+  if(/scapl|credit|advisory/.test(v)) return 'scapl';
+  if(/sfspl|financial|services|finance/.test(v)) return 'sfspl';
+  return null;
+}
+let batchRows=[];
+function processCSV(ev){
+  const file=ev.target.files[0]; if(!file) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const rows=parseCSV(rd.result); ev.target.value='';
+    if(rows.length<2){ toast('CSV has no data rows.','error'); return; }
+    const H=rows.shift().map(h=>h.trim().toLowerCase());
+    const find=(...tests)=>H.findIndex(h=>tests.some(t=>t(h)));
+    const iName=find(h=>h==='name'||h==='full name'||h==='employee name', h=>h.includes('name')&&!/entity|company|org|file/.test(h));
+    const iDes=find(h=>/designation|title|role|position/.test(h));
+    const iAlt=find(h=>/(alt|alternate|secondary|other|office).*(phone|mobile|tel)/.test(h)||/phone\s*2|mobile\s*2/.test(h));
+    const iPh=H.findIndex((h,i)=>i!==iAlt&&/phone|mobile|contact|tel/.test(h)&&!/email/.test(h));
+    const iEm=find(h=>h.includes('email')||h.includes('mail'));
+    const iEnt=find(h=>/entity|company|org|legal/.test(h));
+    const iAd=find(h=>/address|office|location/.test(h)&&!/email/.test(h));
+    const iWeb=find(h=>/web|site|url/.test(h));
+    if(iName===-1){ toast("CSV needs a 'name' column.",'error'); return; }
+    const cell=(r,i)=>i>-1&&r[i]!=null?String(r[i]).trim():'';
+    batchRows = rows.filter(r=>cell(r,iName)).map(r=>{
+      const ek=resolveEntity(cell(r,iEnt))||S.entity, e=ENTITIES[ek];
+      const em=cell(r,iEm);
+      return { ek, name:cell(r,iName), desig:cell(r,iDes).replace(/\\n/g,'\n'), phone:formatPhoneStr(cell(r,iPh)), phone2:formatPhoneStr(cell(r,iAlt)),
+        email: em ? (em.includes('@')?em:`${em}@${e.domain}`) : `${emailFromName(cell(r,iName))}@${e.domain}`,
+        addr: cell(r,iAd) || (store.get('bclab2_addrs_'+ek,[DEFAULT_ADDR])[0]||DEFAULT_ADDR),
+        web: cell(r,iWeb) || e.web };
+    });
+    openBatch();
+  };
+  rd.readAsText(file);
+}
+function openBatch(){
+  const c={scapl:0,sfspl:0}; batchRows.forEach(r=>c[r.ek]++);
+  $('b-stats').innerHTML = `<div class="b-stat"><b>${batchRows.length}</b><span>Cards</span></div>`+
+    Object.values(ENTITIES).map(e=>`<div class="b-stat"><b style="color:${e.color}">${c[e.key]}</b><span>${e.short}</span></div>`).join('');
+  $('b-rows').innerHTML = batchRows.map((r,i)=>`<tr><td>${i+1}</td><td><span class="etag" style="background:${ENTITIES[r.ek].color}">${ENTITIES[r.ek].short}</span></td><td>${esc(r.name)}</td><td>${esc(r.desig.replace(/\n/g,' '))}</td><td>${esc(r.email)}</td></tr>`).join('');
+  $('b-prog').style.display='none'; $('b-go').disabled=false; $('b-go').textContent='Generate ZIP';
+  $('batch-modal').classList.add('show');
+}
+function closeBatch(){ $('batch-modal').classList.remove('show'); }
+function rowData(r){
+  const e=ENTITIES[r.ek];
+  const saved=store.get('bclab2_legal_'+r.ek,null);
+  const legalOn = saved?saved.on:e.legalOnByDefault, legal = saved?saved.text:e.legal;
+  return { e, name:r.name, desig:r.desig, phone:r.phone, phone2:r.phone2, email:r.email, web:r.web, addr:r.addr,
+    legal: legalOn?legal:'', layout:S.layout, back:S.back, logoStyle:e.twoTone?S.logoStyle:'mono', qr:S.qr };
+}
+async function runBatch(){
+  if(!window.jspdf||!window.JSZip){ toast('Libraries failed to load — check your connection.','error'); return; }
+  const go=$('b-go'); go.disabled=true; go.textContent='Generating…';
+  const bar=$('b-prog'); bar.style.display='block'; const fill=bar.querySelector('i');
+  const zip=new JSZip(), combined=$('b-combined').checked;
+  let all=null, warnCount=0;
+  try{
+    for(let i=0;i<batchRows.length;i++){
+      const d=rowData(batchRows[i]);
+      const w=[...renderSide(off,d,'front'),...renderSide(off,d,'back')]; if(w.length) warnCount++;
+      const pdf=newPdf(S.marks); addCardPages(pdf,d,S.marks,true);
+      zip.folder(d.e.short).file(`${d.e.short}_BC_${safeName(d.name)}.pdf`, pdf.output('blob'));
+      if(combined){ if(!all){ all=newPdf(S.marks); addCardPages(all,d,S.marks,true);} else addCardPages(all,d,S.marks,false); }
+      fill.style.width=((i+1)/batchRows.length*100)+'%';
+      await new Promise(r=>setTimeout(r,0));
+    }
+    if(all) zip.file(`ALL_${batchRows.length}_cards${S.marks?'_print':''}.pdf`, all.output('blob'));
+    dl(URL.createObjectURL(await zip.generateAsync({type:'blob'})), `Snapmint_BC_Batch_${new Date().toISOString().slice(0,10)}.zip`);
+    closeBatch();
+    toast(`${batchRows.length} cards generated${warnCount?` · ${warnCount} needed text shrinking`:''}`);
+  }catch(e){ console.error(e); toast('Batch failed — see console.','error'); go.disabled=false; go.textContent='Generate ZIP'; }
+}
+function downloadTemplate(){
+  const csv = 'name,designation,phone,alt_phone,email,entity,address\n'+
+    '"Harsh Vishwakarma","Creative Designer, Brand & Experience","9876543210","","harsh.vishwakarma","SCAPL",""\n'+
+    '"Priya Sharma","Key Account Manager","+91 91234 56789","","","SFSPL","'+DEFAULT_ADDR+'"\n';
+  dl('data:text/csv;charset=utf-8,'+encodeURIComponent(csv),'bclab_batch_template.csv');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DRAFT / RESET
+   ═══════════════════════════════════════════════════════════ */
+const FIELDS=['f-name','f-desig','f-phone','f-phone2','f-email','f-web','f-addr'];
+function saveDraft(){
+  const d={entity:S.entity,layout:S.layout,back:S.back,logoStyle:S.logoStyle,qr:S.qr,marks:S.marks,emailAuto:S.emailAuto};
+  FIELDS.forEach(f=>d[f]=$(f).value);
+  store.set('bclab2_draft',d);
+  store.set('bclab2_legal_'+S.entity,{on:S.legalOn,text:$('f-legal').value});
+}
+function loadDraft(){
+  const d=store.get('bclab2_draft',null); if(!d) return false;
+  Object.assign(S,{layout:d.layout||'classic',back:d.back||'brand',logoStyle:d.logoStyle||'two',qr:!!d.qr,marks:!!d.marks,emailAuto:d.emailAuto!==false});
+  FIELDS.forEach(f=>{ if(d[f]!=null) $(f).value=d[f]; });
+  return d.entity||'scapl';
+}
+function resetAll(){
+  if(!confirm('Clear the form and start a new card?')) return;
+  FIELDS.forEach(f=>$(f).value=''); S.emailAuto=true;
+  localStorage.removeItem('bclab2_draft');
+  setEntity(S.entity); S.step=1; updateWizardUI(); render();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════ */
+function toast(msg,type='success'){
+  const el=document.createElement('div'); el.className=`toast ${type}`;
+  el.innerHTML=`<span>${type==='success'?'✓':'✕'}</span> ${esc(msg)}`; $('toasts').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),300); },3000);
+}
+
+window.addEventListener('DOMContentLoaded', async ()=>{
+  buildEntityCards(); bindSegs();
+  const draftEnt = loadDraft();
+  setEntity(draftEnt||'scapl', true);
+  if(!$('f-web').value) $('f-web').value=ent().web;
+  $('t-qr').checked=S.qr; $('t-marks').checked=S.marks; syncSegs();
+
+  $('f-name').addEventListener('input',()=>{ if(S.emailAuto) $('f-email').value=emailFromName($('f-name').value); });
+  $('f-email').addEventListener('input',()=>{ S.emailAuto = !$('f-email').value.trim(); });
+  ['f-phone','f-phone2'].forEach(id=>$(id).addEventListener('blur',()=>{ $(id).value=formatPhoneStr($(id).value); scheduleRender(); saveDraft(); }));
+  FIELDS.forEach(id=>$(id).addEventListener('input',()=>{ $(id).classList.remove('bad'); scheduleRender(); saveDraft(); }));
+  $('f-legal').addEventListener('input',()=>{ scheduleRender(); saveDraft(); });
+  $('t-legal').onchange=e=>{ S.legalOn=e.target.checked; $('legal-wrap').style.display=S.legalOn?'':'none'; scheduleRender(); saveDraft(); };
+  $('t-qr').onchange=e=>{ S.qr=e.target.checked; scheduleRender(); saveDraft(); };
+  $('t-marks').onchange=e=>{ S.marks=e.target.checked; saveDraft(); };
+  $('t-guides').onchange=e=>{ S.guides=e.target.checked; scheduleRender(); };
+  document.querySelectorAll('.prog-dot').forEach(d=>d.onclick=()=>goStep(+d.dataset.step));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter' && e.target.tagName==='INPUT' && e.target.classList.contains('ctrl')){ e.preventDefault(); S.step<4?nextStep():downloadPDF(); }
+    if(e.key==='Escape') closeBatch();
+  });
+  // Re-render once each Archivo weight is ready, so canvas text never falls back
+  render();
+  try{ await Promise.all([400,500,600,700,800].map(w=>document.fonts.load(`${w} 40px Archivo`))); await document.fonts.ready; }catch(e){}
+  render();
+  updateWizardUI();
+});
 </script>
 </body>
 </html>
